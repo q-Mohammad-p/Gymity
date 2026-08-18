@@ -1,0 +1,14 @@
+{% extends "main.html" %}
+{% block content %}
+    {{user.first_name}}
+    <hr>
+    {{user.last_name}}
+    <hr>
+    {{user.phone_number}}
+    <hr>
+    {{user.gender}}
+    <hr>
+    <a href={%url "accounts:update" %}>ویرایش مشخصات</a>
+    <hr>
+    <a href={%url "accounts:delete-account" %}>حذف حساب کاربری</a>
+{% endblock content %}

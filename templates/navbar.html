@@ -1,0 +1,14 @@
+<a href={%url "index"%}>LOGO</a>
+{%if request.user.is_authenticated%}
+
+<form action={%url "accounts:logout"%} method="post">
+    {% csrf_token %}
+    <input type="submit" value="logout">
+</form>
+
+<a href={%url "accounts:profile"%}>Profile</a>
+{%else%}
+<a href={%url "accounts:register"%}>register</a>
+<a href={%url "accounts:login"%}>Login</a>
+{%endif%}
+<hr>

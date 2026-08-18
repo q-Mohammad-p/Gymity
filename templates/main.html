@@ -1,0 +1,13 @@
+
+<head>
+    {% include "navbar.html" %}
+</head>
+
+<body>
+    
+    {% for message in messages %}
+    {{message}}
+    {% endfor %}
+    {% block content %}
+    {% endblock content %}    
+</body>

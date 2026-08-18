@@ -1,0 +1,9 @@
+{% extends "main.html" %}
+{% block content %}
+    آیا از حذف حساب‌کاربری خود اطمینان دارید؟
+    <form method="post">
+        {% csrf_token %}    
+        <button type="submit">بله</button>
+    </form>
+    <a href={%url "accounts:profile"%}>Back</a>
+{% endblock content %}

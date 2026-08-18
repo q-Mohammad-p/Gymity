@@ -1,0 +1,6 @@
+<form method="post">
+    {% csrf_token %}
+    {{form.as_p}}
+    <input type="submit" value="login">
+</form>
+هنوز ثبت‌نام نکرده‌اید؟ الان <a href={%url "accounts:register" %}>ثبت‌نام</a> کنید.
