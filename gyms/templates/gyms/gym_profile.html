@@ -1,0 +1,33 @@
+{% extends "main.html" %}
+{% block content %}
+    {% if gym.avatar %}
+    <img src="{{gym.avatar.url}}">
+    {% endif %}
+    <hr>
+    {% if gym.cover %}
+    <img src="{{gym.cover.url}}">
+    {% endif %}
+    <hr>
+    {{gym.name}}
+    <hr>
+    مالک : {{gym.owner}}
+    <hr>
+    {% if gym.phone_number %}
+    {{gym.phone_number}}
+    <hr>
+    {% endif %}
+    {{Gender}}
+    <hr>
+    {{gym.address}}
+    <hr>
+    {{gym.opening_time}}
+    <hr>
+    {{gym.closing_time}}
+    {% if gym.owner == request.user %}
+        <button><a href={%url "gyms:update-gym" gym.slug gym.pk %}>ویرایش اطلاعات</a></button>
+        <button><a href={%url "gyms:delete-gym" gym.slug gym.pk %}>حذف باشگاه</a></button>
+    {% endif %}
+    
+{% endblock content %}
+
+

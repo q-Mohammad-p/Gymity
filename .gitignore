@@ -93,3 +93,7 @@ venv/
 env/
 ENV/
 .vscode/settings.json
+
+media/gym_avatar/*
+media/gym_cover/*
+media/profile_images/*

@@ -1,0 +1,7 @@
+{% extends "main.html" %}
+{% block content %}
+    {% for gym in gyms %}
+        <a href={%url "gyms:gym-profile" gym.slug gym.id %}>{{gym.name}}</a>
+        <hr>
+    {% endfor %}
+{% endblock content %}
