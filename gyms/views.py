@@ -1,5 +1,6 @@
+from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext_lazy as _
@@ -35,6 +36,7 @@ class GymProfile(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["Gender"] = Gender(self.object.gender).label
+        context["NESHAN_MAP_API_KEY"] = settings.NESHAN_MAP_API_KEY
         return context
 
 
@@ -43,11 +45,18 @@ class CreateGym(LoginRequiredMixin, CreateView):
     template_name = "gyms/create_gym.html"
     form_class = GymCreationForm
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["NESHAN_MAP_API_KEY"] = settings.NESHAN_MAP_API_KEY
+        return context
+
     def get_success_url(self):
         return self.object.get_absolute_url()
 
     def form_valid(self, form):
         form.instance.owner = self.request.user
+        form.instance.latitude = self.request.POST.get("latitude")
+        form.instance.longitude = self.request.POST.get("longitude")
         response = super().form_valid(form)
         messages.success(self.request, _("باشگاه شما با موفقیت ساخته شد."))
         return response
@@ -58,6 +67,11 @@ class UpdateGym(LoginRequiredMixin, UpdateView):
     template_name = "gyms/create_gym.html"
     form_class = GymCreationForm
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["NESHAN_MAP_API_KEY"] = settings.NESHAN_MAP_API_KEY
+        return context
+
     def get_queryset(self):
         return Gym.objects.filter(owner=self.request.user)
 
@@ -65,6 +79,8 @@ class UpdateGym(LoginRequiredMixin, UpdateView):
         return self.object.get_absolute_url()
 
     def form_valid(self, form):
+        form.instance.latitude = self.request.POST.get("latitude")
+        form.instance.longitude = self.request.POST.get("longitude")
         response = super().form_valid(form)
         messages.success(self.request, _("باشگاه شما با موفقیت به‌روزرسانی شد."))
         return response

@@ -61,10 +61,6 @@ class Gym(models.Model):
         validators=[FileExtensionValidator(["png", "jpg", "jpeg"])],
     )
 
-    # province
-    # city
-    # ....
-
     address = models.TextField(verbose_name=_("آدرس"), blank=False, null=False)
 
     opening_time = models.TimeField(
@@ -79,7 +75,12 @@ class Gym(models.Model):
         "SportType", verbose_name=_("نوع ورزش‌ها"), related_name="sports"
     )
 
-    # google location
+    latitude = models.DecimalField(
+        max_digits=12, decimal_places=10, null=True, blank=True
+    )
+    longitude = models.DecimalField(
+        max_digits=12, decimal_places=10, null=True, blank=True
+    )
 
     slug = models.SlugField(null=True, blank=True, allow_unicode=True)
 

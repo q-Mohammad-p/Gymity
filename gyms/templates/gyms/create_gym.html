@@ -1,8 +1,307 @@
 {% extends "main.html" %}
+
 {% block content %}
+
+<link rel="stylesheet" href="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.css" />
+
+<script src="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.js">
+</script>
+
+
 <form method="post" enctype="multipart/form-data">
+
     {% csrf_token %}
-    {{form.as_p}}
-    <button type="submit">ثبت</button>
+
+    {{ form.as_p }}
+
+    <input type="hidden" name="latitude" id="id_latitude" value="{{ object.latitude|default:'' }}">
+
+    <input type="hidden" name="longitude" id="id_longitude" value="{{ object.longitude|default:'' }}">
+
+
+    <div id="map" style="
+            width: 100%;
+            max-width: 700px;
+            height: 350px;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        "></div>
+
+
+    <div style="
+            margin-top: 12px;
+            direction: rtl;
+        ">
+
+        <button type="button" id="locationButton" onclick="findMyLocation()">
+            📍 پیدا کردن موقعیت من
+        </button>
+
+        <span id="locationStatus" style="margin-right: 10px;"></span>
+
+    </div>
+
+
+    <button type="submit" style="margin-top: 15px;">
+        ذخیره تغییرات
+    </button>
+
 </form>
+
+
+<script>
+    const latitudeValue = "{{ object.latitude|default:'' }}";
+    const longitudeValue = "{{ object.longitude|default:'' }}";
+
+    let selectedLat = parseFloat(latitudeValue);
+    let selectedLng = parseFloat(longitudeValue);
+
+
+    console.log("Latitude:", latitudeValue);
+    console.log("Longitude:", longitudeValue);
+
+    if (
+        Number.isNaN(selectedLat) ||
+        Number.isNaN(selectedLng)
+    ) {
+
+        console.error(
+            "مختصات معتبر نیستند."
+        );
+
+        document.getElementById(
+            "locationStatus"
+        ).innerText =
+            "مختصات قبلی وجود ندارد؛ یک موقعیت روی نقشه انتخاب کنید.";
+    }
+
+
+    if (
+        Number.isNaN(selectedLat) ||
+        Number.isNaN(selectedLng)
+    ) {
+
+        selectedLat = 35.6892;
+        selectedLng = 51.3890;
+
+    }
+
+    const neshanMap = new L.Map(
+        "map",
+        {
+
+            key: "{{NESHAN_MAP_API_KEY}}",
+
+            maptype: "dreamy",
+
+            center: [
+                selectedLat,
+                selectedLng
+            ],
+
+            zoom: 16,
+
+        }
+    );
+
+
+    let marker = L.marker(
+        [
+            selectedLat,
+            selectedLng
+        ]
+    ).addTo(neshanMap);
+
+    function updateLocation(lat, lng) {
+
+        selectedLat = lat;
+        selectedLng = lng;
+
+
+        document.getElementById(
+            "id_latitude"
+        ).value =
+            lat.toFixed(10);
+
+
+        document.getElementById(
+            "id_longitude"
+        ).value =
+            lng.toFixed(10);
+
+
+        marker.setLatLng(
+            [
+                lat,
+                lng
+            ]
+        );
+
+
+        document.getElementById(
+            "locationStatus"
+        ).innerText =
+            "موقعیت انتخاب شد.";
+
+
+        console.log(
+            "Latitude:",
+            lat.toFixed(10)
+        );
+
+        console.log(
+            "Longitude:",
+            lng.toFixed(10)
+        );
+    }
+
+    neshanMap.on(
+        "click",
+        function (e) {
+
+            updateLocation(
+                e.latlng.lat,
+                e.latlng.lng
+            );
+
+        }
+    );
+
+
+    function findMyLocation() {
+
+        if (!navigator.geolocation) {
+
+            alert(
+                "مرورگر شما از موقعیت مکانی پشتیبانی نمی‌کند."
+            );
+
+            return;
+        }
+
+
+        const button =
+            document.getElementById(
+                "locationButton"
+            );
+
+
+        const status =
+            document.getElementById(
+                "locationStatus"
+            );
+
+
+        button.disabled = true;
+
+        button.innerText =
+            "در حال پیدا کردن موقعیت...";
+
+        status.innerText = "";
+
+
+        navigator.geolocation.getCurrentPosition(
+
+            function (position) {
+
+                const lat =
+                    position.coords.latitude;
+
+                const lng =
+                    position.coords.longitude;
+
+
+                updateLocation(
+                    lat,
+                    lng
+                );
+
+
+                neshanMap.setView(
+                    [
+                        lat,
+                        lng
+                    ],
+                    17
+                );
+
+
+                status.innerText =
+                    "موقعیت شما پیدا شد.";
+
+
+                button.disabled = false;
+
+                button.innerText =
+                    "📍 پیدا کردن موقعیت من";
+
+            },
+
+
+            function (error) {
+
+                button.disabled = false;
+
+                button.innerText =
+                    "📍 پیدا کردن موقعیت من";
+
+
+                switch (error.code) {
+
+                    case error.PERMISSION_DENIED:
+
+                        status.innerText =
+                            "دسترسی به موقعیت مکانی رد شد.";
+
+                        break;
+
+
+                    case error.POSITION_UNAVAILABLE:
+
+                        status.innerText =
+                            "موقعیت مکانی در دسترس نیست.";
+
+                        break;
+
+
+                    case error.TIMEOUT:
+
+                        status.innerText =
+                            "دریافت موقعیت زمان زیادی برد.";
+
+                        break;
+
+
+                    default:
+
+                        status.innerText =
+                            "خطا در دریافت موقعیت.";
+                }
+
+            },
+
+
+            {
+                enableHighAccuracy: true,
+
+                timeout: 10000,
+
+                maximumAge: 0
+            }
+
+        );
+    }
+
+    setTimeout(
+        function () {
+
+            neshanMap.invalidateSize();
+
+        },
+        300
+    );
+
+</script>
+
 {% endblock content %}

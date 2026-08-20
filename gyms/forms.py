@@ -5,4 +5,4 @@ from .models import Gym
 class GymCreationForm(forms.ModelForm):
     class Meta:
         model = Gym
-        exclude = ["owner"]
+        exclude = ["owner", "latitude", "longitude", "slug"]

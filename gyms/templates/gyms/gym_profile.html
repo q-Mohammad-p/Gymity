@@ -1,5 +1,8 @@
 {% extends "main.html" %}
 {% block content %}
+ <link rel="stylesheet" href="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.css"/>
+    <script src="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.js"></script>
+
     {% if gym.avatar %}
     <img src="{{gym.avatar.url}}">
     {% endif %}
@@ -26,6 +29,51 @@
     {% if gym.owner == request.user %}
         <button><a href={%url "gyms:update-gym" gym.slug gym.pk %}>ویرایش اطلاعات</a></button>
         <button><a href={%url "gyms:delete-gym" gym.slug gym.pk %}>حذف باشگاه</a></button>
+    {% endif %}
+    {% if gym.latitude and gym.longitude %}
+         <style>
+            body {
+                height: 100vh;
+                width: 100vw;
+                margin: 0;
+            }
+
+            #map {
+                height: 100%;
+                width: 100%;
+            }
+        </style>
+    <div id="map" style="
+            width: 100%;
+            max-width: 700px;
+            height: 350px;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        "></div>
+<script>
+     const latitudeValue = "{{ gym.latitude|default:'' }}";
+    const longitudeValue = "{{ gym.longitude|default:'' }}";
+
+    let selectedLat = parseFloat(latitudeValue);
+    let selectedLng = parseFloat(longitudeValue);
+
+
+    console.log("Latitude:", latitudeValue);
+    console.log("Longitude:", longitudeValue);
+
+    const neshanMap = new L.Map("map", { 
+        key: "{{NESHAN_MAP_API_KEY}}",
+        center: [
+                selectedLat,
+                selectedLng
+            ],
+        zoom: 14,
+    })
+
+    let marker = L.marker([selectedLat,selectedLng]).addTo(neshanMap);
+
+</script>
     {% endif %}
     
 {% endblock content %}

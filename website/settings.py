@@ -34,6 +34,8 @@ DEBUG = env("DEBUG")
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
 
+NESHAN_MAP_API_KEY = env("NESHAN_MAP_API_KEY")
+
 AUTH_USER_MODEL = "accounts.User"
 
 LOGIN_URL = "/login/"
