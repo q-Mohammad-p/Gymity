@@ -1,7 +1,9 @@
 {% extends "main.html" %}
 {% block content %}
     {% for gym in gyms %}
-        <a href={%url "gyms:gym-profile" gym.slug gym.id %}>{{gym.name}}</a>
+        {{gym.name}}
+        <button><a href={%url "gyms:gym-profile" gym.slug gym.id %}>پروفایل</a></button>
+        <button><a href={%url "gyms:gym-management" gym.slug gym.id %}>مدیریت</a></button>
         <hr>
     {% endfor %}
 {% endblock content %}

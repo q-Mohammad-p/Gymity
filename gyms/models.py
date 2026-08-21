@@ -4,7 +4,10 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from accounts.models import User
-from accounts.validators import iranian_phone_number_validator, persian_input_validator
+from validators.validators import (
+    iranian_phone_number_validator,
+    persian_input_validator,
+)
 from django.utils.text import slugify
 
 
@@ -75,6 +78,10 @@ class Gym(models.Model):
         "SportType", verbose_name=_("نوع ورزش‌ها"), related_name="sports"
     )
 
+    monthly_fee = models.PositiveIntegerField(
+        _("شهریه ماهانه (تومان)"), null=False, blank=False
+    )
+
     latitude = models.DecimalField(
         max_digits=12, decimal_places=10, null=True, blank=True
     )
@@ -98,6 +105,9 @@ class Gym(models.Model):
 
     def get_absolute_url(self):
         return reverse("gyms:gym-profile", kwargs={"slug": self.slug, "pk": self.pk})
+
+    def get_management_url(self):
+        return reverse("gyms:gym-management", kwargs={"slug": self.slug, "pk": self.pk})
 
 
 class SportType(models.Model):

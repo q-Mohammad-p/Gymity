@@ -28,6 +28,7 @@ urlpatterns = [
     path("", include("accounts.urls")),
     path("admin/", admin.site.urls),
     path("gyms/", include("gyms.urls")),
+    path("members/", include("members.urls")),
 ] + debug_toolbar_urls()
 
 urlpatterns = urlpatterns + static(

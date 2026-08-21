@@ -97,3 +97,17 @@ class DeleteGym(LoginRequiredMixin, DeleteView):
     def form_valid(self, form):
         messages.success(self.request, _("باشگاه شما با موفقیت حذف شد."))
         return super().form_valid(form)
+
+
+class GymManagement(LoginRequiredMixin, DetailView):
+    model = Gym
+    context_object_name = "gym"
+    template_name = "gyms/gym_management_page.html"
+
+    def get_queryset(self):
+        return (
+            super()
+            .get_queryset()
+            .filter(owner=self.request.user)
+            .prefetch_related("members")
+        )

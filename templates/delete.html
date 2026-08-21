@@ -1,7 +1,11 @@
-آیا از حذف {{object.name}} اطمینان دارید؟
+{% extends "main.html" %}
+{% block content %}
+    آیا از حذف {{object.name}} اطمینان دارید؟
 
-<form method="post">
-    {% csrf_token %}
-    <button type="submit">بله</button>
-    <button><a href={{object.get_absolute_url}}>خیر</a></button>
-</form>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">بله</button>
+        <button><a href={{object.get_absolute_url}}>خیر</a></button>
+    </form>
+{% endblock content %}
+

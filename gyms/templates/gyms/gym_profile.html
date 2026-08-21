@@ -26,6 +26,8 @@
     {{gym.opening_time}}
     <hr>
     {{gym.closing_time}}
+    <hr>
+    {{gym.monthly_fee}}
     {% if gym.owner == request.user %}
         <button><a href={%url "gyms:update-gym" gym.slug gym.pk %}>ویرایش اطلاعات</a></button>
         <button><a href={%url "gyms:delete-gym" gym.slug gym.pk %}>حذف باشگاه</a></button>

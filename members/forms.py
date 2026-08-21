@@ -1,0 +1,49 @@
+from django import forms
+from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
+
+from .models import Member
+
+
+class MemberCreationForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        self.gym = kwargs.pop("gym")
+        super().__init__(*args, **kwargs)
+
+    def clean_phone_number(self):
+        phone_number = self.cleaned_data["phone_number"]
+        if phone_number is not None:
+            member_exists = Member.objects.filter(
+                phone_number=phone_number, gym=self.gym
+            ).exists()
+            if member_exists:
+                raise ValidationError(_("این شماره تلفن تکراری است."))
+
+        return phone_number
+
+    class Meta:
+        model = Member
+        exclude = ["gym", "status"]
+
+
+class MemberUpdateForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        self.gym = kwargs.pop("gym")
+        super().__init__(*args, **kwargs)
+
+    def clean_phone_number(self):
+        print(self.instance)
+        phone_number = self.cleaned_data["phone_number"]
+        if phone_number is not None:
+            member_exists = (
+                Member.objects.filter(phone_number=phone_number, gym=self.gym)
+                .exclude(pk=self.instance.pk)
+                .exists()
+            )
+            if member_exists:
+                raise ValidationError(_("این شماره تلفن تکراری است."))
+        return phone_number
+
+    class Meta:
+        model = Member
+        exclude = ["gym"]

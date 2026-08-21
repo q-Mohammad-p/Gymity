@@ -1,0 +1,12 @@
+{% extends "main.html" %}
+{% block content %}
+    <h1>{{gym.name}}</h1>
+    <hr>
+    <button><a href={%url "gyms:members:add-member" gym.slug gym.id%}>افزودن عضو جدید</a></button>
+    <hr>
+    {% for member in gym.members.all %}
+        <a href={%url "gyms:members:member-details" gym.slug gym.id member.id %}>{{member}}</a>
+        <button><a href={%url "gyms:members:update-member" gym.slug gym.id member.id%}>ویرایش</a></button>
+        <hr>
+    {% endfor %}
+{% endblock content %}

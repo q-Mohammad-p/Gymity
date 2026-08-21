@@ -1,0 +1,13 @@
+{% extends "main.html" %}
+{% block content %}
+    نام و نام خانوادگی : {{member.name}}<hr>
+    {% if member.phone_number %}
+        شماره تماس: {{member.phone_number}}<hr>
+    {% endif %}
+     تاریخ عضویت : {{member.join_date}}<hr>
+    وضعیت : {{ member.get_status_display }}<hr>
+    <button><a href={%url "gyms:members:delete-member" gym.slug gym.id member.pk%}>حذف</a></button>
+    <hr>
+{% endblock content %}
+
+

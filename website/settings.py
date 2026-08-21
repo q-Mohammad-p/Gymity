@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "debug_toolbar",
     "accounts",
     "gyms",
+    "members",
 ]
 
 MIDDLEWARE = [
