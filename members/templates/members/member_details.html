@@ -6,6 +6,7 @@
     {% endif %}
      تاریخ عضویت : {{member.join_date}}<hr>
     وضعیت : {{ member.get_status_display }}<hr>
+    جنسیت : {{member.get_gender_display}}
     <button><a href={%url "gyms:members:delete-member" gym.slug gym.id member.pk%}>حذف</a></button>
     <hr>
 {% endblock content %}

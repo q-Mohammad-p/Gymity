@@ -21,6 +21,13 @@ class MemberCreationForm(forms.ModelForm):
 
         return phone_number
 
+    def clean_gender(self):
+        gender = self.cleaned_data["gender"]
+        print(gender)
+        if self.gym.gender != 3 and self.gym.gender != gender:
+            raise ValidationError(_("جنسیت نامعتبر است."))
+        return gender
+
     class Meta:
         model = Member
         exclude = ["gym", "status"]
@@ -43,6 +50,13 @@ class MemberUpdateForm(forms.ModelForm):
             if member_exists:
                 raise ValidationError(_("این شماره تلفن تکراری است."))
         return phone_number
+
+    def clean_gender(self):
+        gender = self.cleaned_data["gender"]
+        print(gender)
+        if self.gym.gender != 3 and self.gym.gender != gender:
+            raise ValidationError(_("جنسیت نامعتبر است."))
+        return gender
 
     class Meta:
         model = Member

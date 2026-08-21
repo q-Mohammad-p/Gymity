@@ -64,8 +64,8 @@ class UserManager(BaseUserManager):
 
 
 class Gender(models.IntegerChoices):
-    MALE = (1, _("Male"))
-    FEMALE = (2, _("Female"))
+    MALE = (1, _("مرد"))
+    FEMALE = (2, _("زن"))
 
 
 class User(AbstractBaseUser, PermissionsMixin):

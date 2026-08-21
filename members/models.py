@@ -6,6 +6,7 @@ from validators.validators import (
     iranian_phone_number_validator,
     persian_input_validator,
 )
+from accounts.models import Gender
 
 
 class Status(models.IntegerChoices):
@@ -31,6 +32,10 @@ class Member(models.Model):
     )
     status = models.PositiveSmallIntegerField(
         _("وضعیت"), choices=Status.choices, default=Status.ACTIVE.value
+    )
+
+    gender = models.PositiveSmallIntegerField(
+        _("جنسیت"), choices=Gender.choices, null=False, blank=False
     )
 
     join_date = models.DateTimeField(auto_now_add=True)
