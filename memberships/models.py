@@ -12,7 +12,7 @@ class Status(models.IntegerChoices):
 
 
 class Membership(models.Model):
-    member = models.ForeignKey(Member, on_delete=models.PROTECT)
+    member = models.ForeignKey(Member, on_delete=models.PROTECT, related_name="memberships")
 
     fee_amount = models.PositiveIntegerField(
         _("شهریه ماهانه (تومان)"), null=False, blank=False

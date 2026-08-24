@@ -14,7 +14,7 @@ from gyms.models import Gym
 
 from .forms import MemberCreationForm, MemberUpdateForm
 from .models import Member
-
+from memberships.models import Membership
 
 class GetGymMixin(LoginRequiredMixin):
     def dispatch(self, request, *args, **kwargs):
@@ -93,6 +93,9 @@ class MemberDetails(GetGymMixin, DetailView):
     model = Member
     template_name = "members/member_details.html"
     context_object_name = "member"
+
+    def get_queryset(self):
+        return super().get_queryset().prefetch_related("memberships")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

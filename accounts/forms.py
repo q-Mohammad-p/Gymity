@@ -20,6 +20,8 @@ class UserCreationForm(BaseUserCreationForm):
 
         if phone_number.startswith("+98"):
             return "0" + phone_number[3:]
+        
+        return phone_number
 
     class Meta:
         model = User
