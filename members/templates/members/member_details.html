@@ -1,5 +1,6 @@
 {% extends "main.html" %}
 {% block content %}
+{% load to_jalali%}
     نام و نام خانوادگی : {{member.name}}<hr>
     {% if member.phone_number %}
         شماره تماس: {{member.phone_number}}<hr>
@@ -12,8 +13,8 @@
     <h2>سوابق عضویت : </h2>
     {% for membership in member.memberships.all %}
         <hr>
-        از :{{membership.start_date.strftime("%a, %d %b %Y %H:%M:%S")}} 
-        تا : {{membership.end_date.strftime("%a, %d %b %Y %H:%M:%S")}}
+        از :{{membership.start_date|to_jalali}} 
+        تا : {{membership.end_date|to_jalali}}
     {% endfor %}
     <hr>
 {% endblock content %}

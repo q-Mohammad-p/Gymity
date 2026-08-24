@@ -12,14 +12,16 @@ class Status(models.IntegerChoices):
 
 
 class Membership(models.Model):
-    member = models.ForeignKey(Member, on_delete=models.PROTECT, related_name="memberships")
+    member = models.ForeignKey(
+        Member, on_delete=models.PROTECT, related_name="memberships"
+    )
 
     fee_amount = models.PositiveIntegerField(
         _("شهریه ماهانه (تومان)"), null=False, blank=False
     )
 
     start_date = models.DateTimeField(_("تاریخ شروع دوره"), auto_now_add=True)
-    end_date = models.DateTimeField(_("تاریخ پایان دوره"), null=True)
+    end_date = models.DateTimeField(_("تاریخ پایان دوره"), null=True, blank=True)
 
     due_date = models.DateField(
         _("تاریخ بدهی"), null=True, blank=False, auto_now_add=True
@@ -28,6 +30,9 @@ class Membership(models.Model):
     status = models.PositiveSmallIntegerField(
         _("وضعیت دوره"), choices=Status.choices, default=Status.ACTIVE.value
     )
+
+    class Meta:
+        ordering = ["-start_date"]
 
     def __str__(self):
         return "%s - %s--%s" % (self.member, self.start_date, self.end_date)
