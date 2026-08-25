@@ -19,15 +19,11 @@ from .models import Member
 
 class GetGymMixin(LoginRequiredMixin):
     def dispatch(self, request, *args, **kwargs):
-        gym_id = self.kwargs["gym_pk"]
-        self.gym = get_object_or_404(Gym, pk=gym_id, owner=request.user)
+        self.gym = get_object_or_404(Gym, pk=kwargs["gym_pk"], owner=request.user)
         return super().dispatch(request, *args, **kwargs)
 
-    def get_queryset(self):
-        return Member.objects.filter(gym=self.gym)
 
-
-class CreateMember(LoginRequiredMixin, CreateView):
+class CreateMember(GetGymMixin, CreateView):
     model = Member
     template_name = "members/create_member.html"
     form_class = MemberCreationForm
@@ -36,11 +32,6 @@ class CreateMember(LoginRequiredMixin, CreateView):
         return reverse(
             "gyms:gym-management", kwargs={"slug": self.gym.slug, "pk": self.gym.id}
         )
-
-    def dispatch(self, request, *args, **kwargs):
-        gym_id = self.kwargs["gym_pk"]
-        self.gym = get_object_or_404(Gym, pk=gym_id, owner=request.user)
-        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         form.instance.gym = self.gym
@@ -76,7 +67,7 @@ class UpdateMember(GetGymMixin, UpdateView):
         return kwargs
 
 
-class DeleteMember(GetGymMixin, DeleteView):
+class DeleteMember(LoginRequiredMixin, DeleteView):
     model = Member
     template_name = "delete.html"
 
@@ -85,17 +76,29 @@ class DeleteMember(GetGymMixin, DeleteView):
 
     def form_valid(self, form):
         full_name = self.object.name
+        self.gym = self.object.gym
         response = super().form_valid(form)
         messages.success(self.request, _(f"{full_name} با موفقیت حذف شد."))
         return response
 
+    def get_queryset(self):
+        return (
+            super()
+            .get_queryset()
+            .filter(gym__owner=self.request.user)
+            .select_related("gym")
+        )
 
-class MemberDetails(GetGymMixin, DetailView):
+
+class MemberDetails(LoginRequiredMixin, DetailView):
     model = Member
     template_name = "members/member_details.html"
     context_object_name = "member"
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["gym"] = self.gym
-        return context
+    def get_queryset(self):
+        return (
+            super()
+            .get_queryset()
+            .filter(gym__owner=self.request.user)
+            .select_related("gym")
+        )

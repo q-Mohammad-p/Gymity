@@ -1,0 +1,7 @@
+{% extends "main.html" %}
+{% block content %}
+{%load to_jalali%}
+    {% for payment in object.payments.all %}
+        {{payment.amount}} تومان, {{payment.paid_at|to_jalali_datetime}}<hr>
+    {% endfor %}
+{% endblock content %}

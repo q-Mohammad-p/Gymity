@@ -1,8 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import redirect, render
-from django.urls import reverse, reverse_lazy
+from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
     CreateView,
@@ -105,9 +104,4 @@ class GymManagement(LoginRequiredMixin, DetailView):
     template_name = "gyms/gym_management_page.html"
 
     def get_queryset(self):
-        return (
-            super()
-            .get_queryset()
-            .filter(owner=self.request.user)
-            .prefetch_related("members")
-        )
+        return super().get_queryset().filter(owner=self.request.user)

@@ -1,4 +1,5 @@
 from django.db import models
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from members.models import Member
@@ -36,3 +37,15 @@ class Membership(models.Model):
 
     def __str__(self):
         return "%s - %s--%s" % (self.member, self.start_date, self.end_date)
+
+    def get_absolute_url(self):
+        return reverse(
+            "gyms:members:memberships:membership_details",
+            kwargs={
+                "slug": self.member.gym.slug,
+                "gym_pk": self.member.gym.id,
+                "member_slug": self.member.slug,
+                "member_pk": self.member.pk,
+                "pk": self.pk,
+            },
+        )

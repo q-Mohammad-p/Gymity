@@ -29,8 +29,8 @@
     <hr>
     {{gym.monthly_fee}}
     {% if gym.owner == request.user %}
-        <button><a href={%url "gyms:update-gym" gym.slug gym.pk %}>ویرایش اطلاعات</a></button>
-        <button><a href={%url "gyms:delete-gym" gym.slug gym.pk %}>حذف باشگاه</a></button>
+        <button><a href={%url "gyms:update-gym" slug=gym.slug pk=gym.id %}>ویرایش اطلاعات</a></button>
+        <button><a href={%url "gyms:delete-gym" slug=gym.slug pk=gym.id %}>حذف باشگاه</a></button>
     {% endif %}
     {% if gym.latitude and gym.longitude %}
          <style>

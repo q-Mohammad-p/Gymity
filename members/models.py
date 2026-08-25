@@ -8,6 +8,8 @@ from validators.validators import (
 )
 from accounts.models import Gender
 
+from django.utils.text import slugify
+
 
 class Status(models.IntegerChoices):
     ACTIVE = 1, _("فعال")
@@ -41,14 +43,25 @@ class Member(models.Model):
     join_date = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
 
+    slug = models.SlugField(allow_unicode=True, null=True, blank=True)
+
     class Meta:
         unique_together = ["gym", "phone_number"]
 
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        if self.slug is None:
+            self.slug = slugify(self.name, allow_unicode=True)
+        super().save(*args, **kwargs)
+
     def get_absolute_url(self):
         return reverse(
             "gyms:members:member-details",
-            kwargs={"slug": self.gym.slug, "gym_pk": self.gym.pk, "pk": self.pk},
+            kwargs={
+                "slug": self.gym.slug,
+                "member_slug": self.slug,
+                "pk": self.pk,
+            },
         )
