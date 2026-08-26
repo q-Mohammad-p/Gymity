@@ -11,7 +11,6 @@ from django.views.generic import (
 )
 
 from gyms.models import Gym
-from memberships.models import Membership
 
 from .forms import MemberCreationForm, MemberUpdateForm
 from .models import Member

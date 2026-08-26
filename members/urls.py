@@ -4,12 +4,12 @@ from . import views
 app_name = "members"
 urlpatterns = [
     path(
-        "<str:slug>/add-member/",
+        "<str:slug>/<int:gym_pk>/add-member/",
         views.CreateMember.as_view(),
         name="add-member",
     ),
     path(
-        "<str:slug>/members/<str:member_slug>/<int:pk>/update/",
+        "<str:slug>/<int:gym_pk>/members/<str:member_slug>/<int:pk>/update/",
         views.UpdateMember.as_view(),
         name="update-member",
     ),
@@ -24,7 +24,7 @@ urlpatterns = [
         name="delete-member",
     ),
     path(
-        "<str:slug>/<str:member_slug>/<int:member_pk>/payments/",
+        "<int:pk>/<str:slug>/members/<str:member_slug>/<int:member_pk>/payments/",
         include("memberships.urls"),
     ),
     # path(

@@ -1,4 +1,6 @@
 from django.urls import path
 from . import views
 
-urlpatterns = [path("", views.CreatePayment.as_view(), name="create_payment")]
+app_name = "payments"
+
+urlpatterns = [path("", views.CreatePayment.as_view(), name="add-payment")]

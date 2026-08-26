@@ -1,15 +1,15 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import get_object_or_404, render
-from django.views.generic import CreateView
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_lazy as _
+from django.views.generic import CreateView
 
 from gyms.models import Gym
 from members.models import Member
 from memberships.models import Membership
 
-from .models import Payment
 from .forms import PaymentCreationForm
+from .models import Payment
 
 
 class CreatePayment(LoginRequiredMixin, CreateView):
@@ -22,7 +22,7 @@ class CreatePayment(LoginRequiredMixin, CreateView):
         self.member = get_object_or_404(Member, pk=kwargs["pk"])
         self.membership = get_object_or_404(Membership, pk=kwargs["membership_pk"])
         return super().dispatch(request, *args, **kwargs)
-
+    
     def form_valid(self, form):
         form.instance.membership = self.membership
         response = super().form_valid(form)

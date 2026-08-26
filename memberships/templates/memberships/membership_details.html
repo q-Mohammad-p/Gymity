@@ -1,6 +1,13 @@
 {% extends "main.html" %}
 {% block content %}
 {%load to_jalali%}
+
+    <form method="post" action="{% url "gyms:members:memberships:payments:add-payment" pk=object.id member_pk=object.member.pk member_slug=object.member.slug slug=object.member.gym.slug %}">
+        {{PaymentCreationForm.as_p}}
+        {% csrf_token %}
+        <button type="submit">پرداخت</button>
+    </form>
+
     {% for payment in object.payments.all %}
         {{payment.amount}} تومان, {{payment.paid_at|to_jalali_datetime}}<hr>
     {% endfor %}
