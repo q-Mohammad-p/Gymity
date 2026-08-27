@@ -98,6 +98,10 @@ class MemberDetails(LoginRequiredMixin, DetailView):
         return (
             super()
             .get_queryset()
-            .filter(gym__owner=self.request.user)
+            .filter(
+                gym__owner=self.request.user,
+                gym__slug=self.kwargs["gym_slug"],
+                slug=self.kwargs["member_slug"],
+            )
             .select_related("gym")
         )

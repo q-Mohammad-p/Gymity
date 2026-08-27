@@ -2,11 +2,11 @@
 {% block content %}
     <h1>{{gym.name}}</h1>
     <hr>
-    <button><a href={%url "gyms:members:add-member" slug=gym.slug gym_pk=gym.pk %}>افزودن عضو جدید</a></button>
+    <button><a href={%url "gyms:members:add-member" gym_slug=gym.slug gym_pk=gym.pk %}>افزودن عضو جدید</a></button>
     <hr>
     {% for member in gym.members.all %}
-        <a href={%url "gyms:members:member-details" slug=gym.slug member_slug=member.slug pk=member.id %}>{{member}}</a>
-        <button><a href={%url "gyms:members:update-member" slug=gym.slug gym_pk=gym.pk member_slug=member.slug pk=member.id%}>ویرایش</a></button>
+        <a href={%url "gyms:members:member-details" gym_slug=gym.slug member_slug=member.slug pk=member.id %}>{{member}}</a>
+        <button><a href={%url "gyms:members:update-member" gym_slug=gym.slug gym_pk=gym.pk member_slug=member.slug pk=member.id%}>ویرایش</a></button>
         <hr>
     {% endfor %}
 {% endblock content %}

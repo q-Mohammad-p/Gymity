@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404
+from django.http import HttpResponseNotFound
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import CreateView
 
@@ -15,14 +16,22 @@ from .models import Payment
 class CreatePayment(LoginRequiredMixin, CreateView):
     model = Payment
     form_class = PaymentCreationForm
-    template_name = "payments/create_payment.html"
+    template_name = "memberships/membership_details.html"
 
     def dispatch(self, request, *args, **kwargs):
-        self.gym = get_object_or_404(Gym, pk=kwargs["gym_pk"], owner=request.user)
-        self.member = get_object_or_404(Member, pk=kwargs["pk"])
-        self.membership = get_object_or_404(Membership, pk=kwargs["membership_pk"])
+        self.membership = get_object_or_404(
+            Membership.objects.select_related("member__gym"),
+            pk=kwargs["pk"],
+            member__gym__slug=kwargs["gym_slug"],
+            member_id=kwargs["member_pk"],
+            member__slug=kwargs["member_slug"],
+        )
+
         return super().dispatch(request, *args, **kwargs)
-    
+
+    def get_success_url(self):
+        return self.membership.get_absolute_url()
+
     def form_valid(self, form):
         form.instance.membership = self.membership
         response = super().form_valid(form)

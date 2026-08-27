@@ -2,7 +2,7 @@
 {% block content %}
 {%load to_jalali%}
 
-    <form method="post" action="{% url "gyms:members:memberships:payments:add-payment" pk=object.id member_pk=object.member.pk member_slug=object.member.slug slug=object.member.gym.slug %}">
+    <form method="post" action="{% url "gyms:members:memberships:payments:add-payment" gym_slug=membership.member.gym.slug member_pk=membership.member.pk member_slug=membership.member.slug pk=membership.pk %}">
         {{PaymentCreationForm.as_p}}
         {% csrf_token %}
         <button type="submit">پرداخت</button>

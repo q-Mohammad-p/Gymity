@@ -60,7 +60,7 @@ class Member(models.Model):
         return reverse(
             "gyms:members:member-details",
             kwargs={
-                "slug": self.gym.slug,
+                "gym_slug": self.gym.slug,
                 "member_slug": self.slug,
                 "pk": self.pk,
             },
