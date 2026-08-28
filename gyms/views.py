@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Count, Exists, F, OuterRef, Prefetch, Sum, Value
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
@@ -10,6 +11,9 @@ from django.views.generic import (
     ListView,
     UpdateView,
 )
+
+from members.models import Member, Status
+from memberships.models import Membership
 
 from .forms import GymCreationForm
 from .models import Gender, Gym
@@ -104,4 +108,31 @@ class GymManagement(LoginRequiredMixin, DetailView):
     template_name = "gyms/gym_management_page.html"
 
     def get_queryset(self):
-        return super().get_queryset().filter(owner=self.request.user)
+        over_due_memberships = (
+            Membership.objects.filter(member=OuterRef("pk"))
+            .exclude(status=Status.DEACTIVATE.value)
+            .annotate(total_paid=Sum("payments__amount", default=0))
+            .filter(fee_amount__gt=F("total_paid"))
+        )
+
+        over_due_members = (
+            Member.objects.filter(gym=OuterRef("pk"), status=1)
+            .annotate(is_over_due=Exists(over_due_memberships))
+            .filter(is_over_due=True)
+            .values("gym")
+            .annotate(count=Count("pk"))
+            .values("count")
+        )
+
+        return (
+            Gym.objects.filter(owner=self.request.user)
+            .prefetch_related(
+                Prefetch(
+                    "members",
+                    queryset=Member.objects.annotate(
+                        is_over_due=Exists(over_due_memberships)
+                    ),
+                )
+            )
+            .annotate(over_due_number=over_due_members)
+        )

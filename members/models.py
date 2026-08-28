@@ -1,19 +1,20 @@
 from django.db import models
+from django.db.models import Exists, F, OuterRef, Sum
 from django.urls import reverse
-from gyms.models import Gym
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
+
+from accounts.models import Gender
+from gyms.models import Gym
 from validators.validators import (
     iranian_phone_number_validator,
     persian_input_validator,
 )
-from accounts.models import Gender
-
-from django.utils.text import slugify
 
 
 class Status(models.IntegerChoices):
     ACTIVE = 1, _("فعال")
-    DEACTIVE = 2, _("غیر فعال")
+    DEACTIVATE = 2, _("غیر فعال")
 
 
 class Member(models.Model):

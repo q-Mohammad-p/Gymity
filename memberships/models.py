@@ -5,8 +5,6 @@ from django.utils.translation import gettext_lazy as _
 
 from members.models import Member
 
-from django.utils.timezone import datetime
-
 
 class Status(models.IntegerChoices):
     ACTIVE = 1, _("فعال")
