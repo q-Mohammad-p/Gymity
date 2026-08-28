@@ -1,14 +1,27 @@
 {% extends "main.html" %}
 {% block content %}
 {%load to_jalali%}
-
+    {% if  object.status != 2 %}
     <form method="post" action="{% url "gyms:members:memberships:payments:add-payment" gym_slug=membership.member.gym.slug member_pk=membership.member.pk member_slug=membership.member.slug pk=membership.pk %}">
         {{PaymentCreationForm.as_p}}
         {% csrf_token %}
         <button type="submit">پرداخت</button>
     </form>
-
+    {% endif %}
+    {% if object.status != 3 %}
+    <form method="post" action="{% url "gyms:members:memberships:update-status" gym_slug=membership.member.gym.slug member_pk=membership.member.pk member_slug=membership.member.slug pk=membership.pk %}">
+        {% csrf_token %}
+        {% if object.status == 1 %}
+           <input type=hidden value="2" name="status">
+            <button type="submit">غیر فعال کردن</button>
+        {% elif object.status == 2 %}
+            <input type=hidden value="1" name="status">
+            <button type="submit">فعال کردن</button>
+        {% endif %}
+    </form>
+    {% endif %}
     {% for payment in object.payments.all %}
         {{payment.amount}} تومان, {{payment.paid_at|to_jalali_datetime}}<hr>
     {% endfor %}
+    <button><a href={{ object.member.get_absolute_url}}>بازگشت</button>
 {% endblock content %}

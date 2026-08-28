@@ -1,5 +1,18 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import (
+    F,
+    Q,
+    BooleanField,
+    Exists,
+    OuterRef,
+    Prefetch,
+    Sum,
+    Value,
+    Case,
+    When,
+)
+from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -11,6 +24,7 @@ from django.views.generic import (
 )
 
 from gyms.models import Gym
+from memberships.models import Membership, Status
 
 from .forms import MemberCreationForm, MemberUpdateForm
 from .models import Member
@@ -95,13 +109,68 @@ class MemberDetails(LoginRequiredMixin, DetailView):
     context_object_name = "member"
 
     def get_queryset(self):
+        overdue_memberships = (
+            Membership.objects.filter(member=OuterRef("pk"))
+            .annotate(total_paid=Sum("payments__amount", default=0))
+            .filter(fee_amount__gt=F("total_paid"))
+            .exclude(status=Status.DEACTIVATED.value)
+        )
+
         return (
-            super()
-            .get_queryset()
-            .filter(
+            Member.objects.filter(
                 gym__owner=self.request.user,
                 gym__slug=self.kwargs["gym_slug"],
                 slug=self.kwargs["member_slug"],
             )
             .select_related("gym")
+            .prefetch_related(
+                Prefetch(
+                    "memberships",
+                    queryset=Membership.objects.annotate(
+                        total_paid=Sum("payments__amount", default=0)
+                    )
+                    .annotate(due_value=F("fee_amount") - F("total_paid"))
+                    .annotate(
+                        is_over_due=Case(
+                            When(due_value__gt=0, then=True),
+                            default=False,
+                            output_field=BooleanField(),
+                        )
+                    ),
+                )
+            )
+            .annotate(is_over_due=Exists(overdue_memberships))
         )
+
+    # def get_queryset(self):
+    #     query_set = (
+    #         Member.objects.filter(
+    #             gym__owner=self.request.user,
+    #             gym__slug=self.kwargs["gym_slug"],
+    #             slug=self.kwargs["member_slug"],
+    #         )
+    #         .select_related("gym")
+    #         .prefetch_related(
+    #             Prefetch(
+    #                 "memberships",
+    #                 queryset=Membership.objects.annotate(
+    #                     total_paid=Sum("payments__amount", default=0)
+    #                 )
+    #                 .annotate(due_value=F("fee_amount") - F("total_paid"))
+    #                 .annotate(
+    #                     is_over_due=Case(
+    #                         When(due_value__gt=0, then=True),
+    #                         default=Value(False),
+    #                         output_field=BooleanField(),
+    #                     ),
+    #                 ),
+    #             )
+    #         )
+    #         # .aggregate(Exists(Membership.objects.filter(is_over_due=True)))
+    #     )
+    #     return query_set
+
+    # def get_context_data(self, **kwargs):
+    #     context = super().get_context_data(**kwargs)
+    #     context["is_over_due"] = self.object.filter(is_over_due=True).exists()
+    #     return context

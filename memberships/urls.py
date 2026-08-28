@@ -10,4 +10,9 @@ urlpatterns = [
         name="membership_details",
     ),
     path("<int:pk>/add-payment/", include("payments.urls")),
+    path(
+        "<int:pk>/update-status/",
+        views.EditMembershipStatus.as_view(),
+        name="update-status",
+    ),
 ]

@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.aggregates import Sum
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
@@ -9,7 +10,8 @@ from django.utils.timezone import datetime
 
 class Status(models.IntegerChoices):
     ACTIVE = 1, _("فعال")
-    DEACTIVATED = 2, _("غیر فعال")
+    DEACTIVATED = (2, _("غیر فعال"))
+    EXPIRED = (3, _("منقضی شده"))
 
 
 class Membership(models.Model):
@@ -37,6 +39,12 @@ class Membership(models.Model):
 
     def __str__(self):
         return "%s - %s--%s" % (self.member, self.start_date, self.end_date)
+
+    @property
+    def payed_amount(self):
+        return Membership.objects.filter(pk=self.id).aggregate(
+            payed_amount=Sum("payments__amount")
+        )
 
     def get_absolute_url(self):
         return reverse(

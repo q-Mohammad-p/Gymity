@@ -1,6 +1,7 @@
 {% extends "main.html" %}
 {% block content %}
 {% load to_jalali%}
+    {{member.is_over_due}}
     نام و نام خانوادگی : {{member.name}}<hr>
     {% if member.phone_number %}
         شماره تماس: {{member.phone_number}}<hr>
@@ -15,7 +16,8 @@
     <a href={%url "gyms:members:memberships:membership_details" gym_slug=membership.member.gym.slug member_pk=membership.member.pk member_slug=membership.member.slug pk=membership.pk %}>
         
         از :{{membership.start_date|to_jalali_date}} 
-        تا : {{membership.end_date|to_jalali_date}}
+        تا : {{membership.end_date|to_jalali_date}}  
+        | مبلغ شهریه : {{membership.fee_amount}} | مقدار پرداختی : {{membership.total_paid }} | مقدار بدهی : {{membership.due_value}} |  {{membership.is_over_due}} | وضعیت : {{membership.get_status_display}}
     </a>
     <hr>
     {% endfor %}
