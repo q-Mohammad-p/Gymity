@@ -17,5 +17,5 @@ urlpatterns = [
         views.GymManagement.as_view(),
         name="gym-management",
     ),
-    path("", include("members.urls")),
+    path("<int:gym_pk>/<str:gym_slug>/members/", include("members.urls")),
 ]

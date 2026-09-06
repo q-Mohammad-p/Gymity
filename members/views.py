@@ -69,23 +69,26 @@ class UpdateMember(GetGymMixin, UpdateView):
     def form_valid(self, form):
         response = super().form_valid(form)
         messages.success(self.request, _(f"{self.object.name} با موفقیت ویرایش شد."))
-
-        memberships = self.object.memberships.exclude(status=Status.DEACTIVATED)
         if "status" in form.changed_data:
-            if self.object.status == Status.DEACTIVATED.value:
-                memberships.update(status=Status.DEACTIVATED.value)
-            else:
-                Membership.objects.create(
-                    member=self.object,
-                    fee_amount=self.object.gym.monthly_fee,
-                    end_date=None,
-                )
+            self.update_memberships_status(form)
         return response
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["gym"] = self.gym
         return kwargs
+
+    def update_memberships_status(self, form):
+        memberships = self.object.memberships.exclude(status=Status.DEACTIVATED)
+
+        if self.object.status == Status.DEACTIVATED.value:
+            memberships.update(status=Status.DEACTIVATED.value)
+        else:
+            Membership.objects.create(
+                member=self.object,
+                fee_amount=self.object.gym.monthly_fee,
+                end_date=None,
+            )
 
 
 class DeleteMember(LoginRequiredMixin, DeleteView):
@@ -149,3 +152,10 @@ class MemberDetails(LoginRequiredMixin, DetailView):
             )
             .annotate(is_over_due=Exists(overdue_memberships))
         )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["memberships"] = self.object.memberships.order_by(
+            "status", "-start_date"
+        ).all()
+        return context

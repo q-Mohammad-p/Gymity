@@ -1,15 +1,16 @@
 {% extends "main.html" %}
 {% block content %}
 {%load to_jalali%}
-    {% if  object.status != 2 %}
-    <form method="post" action="{% url "gyms:members:memberships:payments:add-payment" gym_slug=membership.member.gym.slug member_pk=membership.member.pk member_slug=membership.member.slug pk=membership.pk %}">
+
+    {% if  object.status != 2 and object.total_payment < object.fee_amount%}
+    <form method="post" action="{% url "gyms:members:memberships:payments:add-payment" gym_pk=membership.member.gym.pk gym_slug=membership.member.gym.slug member_pk=membership.member.pk member_slug=membership.member.slug pk=membership.pk %}">
         {{PaymentCreationForm.as_p}}
         {% csrf_token %}
         <button type="submit">پرداخت</button>
     </form>
     {% endif %}
     {% if object.status != 3 %}
-    <form method="post" action="{% url "gyms:members:memberships:update-status" gym_slug=membership.member.gym.slug member_pk=membership.member.pk member_slug=membership.member.slug pk=membership.pk %}">
+    <form method="post" action="{% url "gyms:members:memberships:update-status" gym_pk=membership.member.gym.pk gym_slug=membership.member.gym.slug member_pk=membership.member.pk member_slug=membership.member.slug pk=membership.pk %}">
         {% csrf_token %}
         {% if object.status == 1 %}
            <input type=hidden value="2" name="status">
@@ -20,8 +21,8 @@
         {% endif %}
     </form>
     {% endif %}
-    {% for payment in object.payments.all %}
+    {% for payment in payments %}
         {{payment.amount}} تومان, {{payment.paid_at|to_jalali_datetime}}<hr>
     {% endfor %}
-    <button><a href={{ object.member.get_absolute_url}}>بازگشت</button>
+    <button><a href={{ object.member.get_absolute_url}}>بازگشت</button></a>
 {% endblock content %}
