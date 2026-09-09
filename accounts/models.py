@@ -63,9 +63,11 @@ class UserManager(BaseUserManager):
         )
 
 
-class Gender(models.IntegerChoices):
-    MALE = (1, _("مرد"))
-    FEMALE = (2, _("زن"))
+class Role(models.IntegerChoices):
+    SUPER_ADMIN = 1, _("مدیر ارشد")
+    ADMIN = 2, _("ادمین")
+    GYM_OWNER = 3, _("مالک باشگاه")
+    CUSTOMER = 4, _("مشتری باشگاه")
 
 
 class User(AbstractBaseUser, PermissionsMixin):
@@ -91,9 +93,29 @@ class User(AbstractBaseUser, PermissionsMixin):
         validators=[iranian_phone_number_validator],
     )
 
+    role = models.PositiveSmallIntegerField(
+        _("نقش"), choices=Role.choices, default=Role.CUSTOMER.value
+    )
+
     USERNAME_FIELD = "phone_number"
     REQUIRED_FIELDS = ["first_name", "last_name"]
 
+    objects = UserManager()
+
+    is_staff = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    is_superuser = models.BooleanField(default=False)
+
+    def __str__(self):
+        return "%s %s" % (self.first_name, self.last_name)
+
+
+class Gender(models.IntegerChoices):
+    MALE = (1, _("مرد"))
+    FEMALE = (2, _("زن"))
+
+
+class Profile(models.Model):
     profile_image = models.ImageField(
         _("Profile image"),
         upload_to="profile_images",
@@ -105,12 +127,3 @@ class User(AbstractBaseUser, PermissionsMixin):
     gender = models.SmallIntegerField(
         _("Gender"), choices=Gender.choices, default=Gender.MALE.value
     )
-
-    objects = UserManager()
-
-    is_staff = models.BooleanField(default=False)
-    is_active = models.BooleanField(default=True)
-    is_superuser = models.BooleanField(default=False)
-
-    def __str__(self):
-        return "%s %s" % (self.first_name, self.last_name)

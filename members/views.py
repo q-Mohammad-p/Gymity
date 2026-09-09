@@ -64,7 +64,7 @@ class UpdateMember(GetGymMixin, UpdateView):
     template_name = "members/create_member.html"
 
     def get_success_url(self):
-        return self.gym.get_management_url()
+        return self.object.get_absolute_url()
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -122,9 +122,9 @@ class MemberDetails(LoginRequiredMixin, DetailView):
     def get_queryset(self):
         overdue_memberships = (
             Membership.objects.filter(member=OuterRef("pk"))
+            .exclude(status=Status.DEACTIVATED.value)
             .annotate(total_paid=Sum("payments__amount", default=0))
             .filter(fee_amount__gt=F("total_paid"))
-            .exclude(status=Status.DEACTIVATED.value)
         )
 
         return (

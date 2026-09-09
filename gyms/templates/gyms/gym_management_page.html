@@ -9,7 +9,6 @@
         <a href={%url "gyms:members:member-details" gym_pk=gym.pk gym_slug=gym.slug member_slug=member.slug pk=member.id %}>{{member}} 
         | {% if member.is_over_due %}بدهکار {%else%} پرداخت شده {% endif %} | شماره تماس : {% if member.phone_number %}{{member.phone_number}}{% else %}--{% endif %}
         | وضعیت : {{member.get_status_display}}</a>
-        <button><a href={%url "gyms:members:update-member" gym_slug=gym.slug gym_pk=gym.pk member_slug=member.slug pk=member.id%}>ویرایش</a></button>
         <hr>
     {% endfor %}
 {% endblock content %}

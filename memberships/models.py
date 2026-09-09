@@ -9,7 +9,7 @@ from members.models import Member
 class Status(models.IntegerChoices):
     ACTIVE = 1, _("فعال")
     DEACTIVATED = (2, _("غیر فعال"))
-    EXPIRED = (3, _("منقضی شده"))
+    EXPIRED = (3, _("پایان یافته"))
 
 
 class Membership(models.Model):
