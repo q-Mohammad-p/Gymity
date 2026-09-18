@@ -6,7 +6,9 @@
     <hr>
     {{user.phone_number}}
     <hr>
-    {{user.gender}}
+    {{user.profile.gender}}
+    <hr>
+    {{user.get_role_display}}
     <hr>
     <a href={%url "accounts:update" %}>ویرایش مشخصات</a>
     <hr>

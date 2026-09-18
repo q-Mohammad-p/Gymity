@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 
 class Payment(models.Model):
     membership = models.ForeignKey(
-        Membership, on_delete=models.PROTECT, related_name="payments"
+        Membership, on_delete=models.CASCADE, related_name="payments"
     )
 
     paid_at = models.DateTimeField(_("تاریخ پرداخت"), auto_now_add=True)

@@ -15,7 +15,7 @@ from validators.validators import (
 
 class UserManager(BaseUserManager):
     def create_user(
-        self, first_name, last_name, phone_number, password, **extra_fields
+        self, first_name, last_name, phone_number, role, password, **extra_fields
     ):
         if not first_name:
             raise ValueError(_("First Name Can not be empty."))
@@ -26,14 +26,23 @@ class UserManager(BaseUserManager):
         if not password:
             raise ValueError(_("Password Can not be empty."))
 
-        extra_fields.setdefault("is_staff", False)
-        extra_fields.setdefault("is_superuser", False)
+        if role == Role.SUPER_ADMIN.value:
+            extra_fields.setdefault("is_staff", True)
+            extra_fields.setdefault("is_superuser", True)
+        elif role == Role.ADMIN.value:
+            extra_fields.setdefault("is_staff", True)
+            extra_fields.setdefault("is_superuser", False)
+        else:
+            extra_fields.setdefault("is_staff", False)
+            extra_fields.setdefault("is_superuser", False)
+
         extra_fields.setdefault("is_active", True)
 
         user = self.model(
             first_name=first_name,
             last_name=last_name,
             phone_number=phone_number,
+            role=role,
             **extra_fields,
         )
 
@@ -43,7 +52,7 @@ class UserManager(BaseUserManager):
         return user
 
     def create_superuser(
-        self, first_name, last_name, phone_number, password, **extra_fields
+        self, first_name, last_name, phone_number, role, password, **extra_fields
     ):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
@@ -59,6 +68,7 @@ class UserManager(BaseUserManager):
             last_name=last_name,
             password=password,
             phone_number=phone_number,
+            role=role,
             **extra_fields,
         )
 
@@ -98,7 +108,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     )
 
     USERNAME_FIELD = "phone_number"
-    REQUIRED_FIELDS = ["first_name", "last_name"]
+    REQUIRED_FIELDS = ["first_name", "last_name", "role"]
 
     objects = UserManager()
 
@@ -116,6 +126,8 @@ class Gender(models.IntegerChoices):
 
 
 class Profile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+
     profile_image = models.ImageField(
         _("Profile image"),
         upload_to="profile_images",
@@ -125,5 +137,8 @@ class Profile(models.Model):
     )
 
     gender = models.SmallIntegerField(
-        _("Gender"), choices=Gender.choices, default=Gender.MALE.value
+        _("Gender"), choices=Gender.choices, blank=True, null=True
     )
+
+    def __str__(self):
+        return "profile for %s" % (self.user)

@@ -9,46 +9,147 @@
 
 
 <form method="post" enctype="multipart/form-data">
-
     {% csrf_token %}
+
+    <!-- Dropdown selects -->
+    
 
     {{ form.as_p }}
 
-    <input type="hidden" name="latitude" id="id_latitude" value="{{ object.latitude|default:'' }}">
+    <p>
+        <label for="id_province">استان:</label>
+        <select id="id_province">
+            <option value="">انتخاب استان...</option>
+        </select>
+    </p>
 
+    <p>
+        <label for="id_county">شهرستان:</label>
+        <select id="id_county" disabled>
+            <option value="">ابتدا استان را انتخاب کنید</option>
+        </select>
+    </p>
+
+    <p>
+        <label for="id_city">شهر:</label>
+        <select id="id_city" name="city" disabled>
+            <option value="">ابتدا شهرستان را انتخاب کنید</option>
+        </select>
+    </p>
+
+    <input type="hidden" name="latitude" id="id_latitude" value="{{ object.latitude|default:'' }}">
     <input type="hidden" name="longitude" id="id_longitude" value="{{ object.longitude|default:'' }}">
 
+    <div id="map" style="width: 100%; max-width: 700px; height: 350px; margin-top: 20px; border-radius: 10px; overflow: hidden;"></div>
 
-    <div id="map" style="
-            width: 100%;
-            max-width: 700px;
-            height: 350px;
-            margin-top: 20px;
-            border-radius: 10px;
-            overflow: hidden;
-        "></div>
-
-
-    <div style="
-            margin-top: 12px;
-            direction: rtl;
-        ">
-
-        <button type="button" id="locationButton" onclick="findMyLocation()">
-            📍 پیدا کردن موقعیت من
-        </button>
-
+    <div style="margin-top: 12px; direction: rtl;">
+        <button type="button" id="locationButton" onclick="findMyLocation()">📍 پیدا کردن موقعیت من</button>
         <span id="locationStatus" style="margin-right: 10px;"></span>
-
     </div>
 
-
-    <button type="submit" style="margin-top: 15px;">
-        ذخیره تغییرات
-    </button>
-
+    <button type="submit" style="margin-top: 15px;">ذخیره تغییرات</button>
 </form>
 
+<!-- Pass JSON securely to JavaScript -->
+{{ locations|json_script:"locations-data" }}
+
+
+
+<script>
+    const locations = JSON.parse(document.getElementById('locations-data').textContent);
+
+    const provinceSelect = document.getElementById('id_province');
+    const countySelect = document.getElementById('id_county');
+    const citySelect = document.getElementById('id_city');
+
+    // Current values from Django instance (pass null or empty string if creating new)
+    const initialProvinceId = parseInt("{{ object.province_id|default:'' }}") || null;
+    const initialCountyId = parseInt("{{ object.county_id|default:'' }}") || null;
+    const initialCityId = parseInt("{{ object.city_id|default:'' }}") || null;
+
+    // Helper: Load Counties based on selected Province ID
+    function loadCounties(provinceId, selectedCountyId = null) {
+        countySelect.innerHTML = '<option value="">انتخاب شهرستان...</option>';
+        citySelect.innerHTML = '<option value="">ابتدا شهرستان را انتخاب کنید</option>';
+        citySelect.disabled = true;
+
+        if (!provinceId) {
+            countySelect.disabled = true;
+            return;
+        }
+
+        const selectedProvince = locations.find(p => p.id === provinceId);
+
+        if (selectedProvince && selectedProvince.counties.length > 0) {
+            selectedProvince.counties.forEach(county => {
+                const option = document.createElement('option');
+                option.value = county.id;
+                option.textContent = county.name;
+                if (county.id === selectedCountyId) option.selected = true;
+                countySelect.appendChild(option);
+            });
+            countySelect.disabled = false;
+        } else {
+            countySelect.disabled = true;
+        }
+    }
+
+    // Helper: Load Cities based on selected County ID
+    function loadCities(provinceId, countyId, selectedCityId = null) {
+        citySelect.innerHTML = '<option value="">انتخاب شهر...</option>';
+
+        if (!countyId) {
+            citySelect.disabled = true;
+            return;
+        }
+
+        const selectedProvince = locations.find(p => p.id === provinceId);
+        const selectedCounty = selectedProvince?.counties.find(c => c.id === countyId);
+
+        if (selectedCounty && selectedCounty.cities.length > 0) {
+            selectedCounty.cities.forEach(city => {
+                const option = document.createElement('option');
+                option.value = city.id;
+                option.textContent = city.name;
+                if (city.id === selectedCityId) option.selected = true;
+                citySelect.appendChild(option);
+            });
+            citySelect.disabled = false;
+        } else {
+            citySelect.disabled = true;
+        }
+    }
+
+    // --- Event Listeners ---
+
+    provinceSelect.addEventListener('change', function () {
+        loadCounties(parseInt(this.value));
+    });
+
+    countySelect.addEventListener('change', function () {
+        const provinceId = parseInt(provinceSelect.value);
+        loadCities(provinceId, parseInt(this.value));
+    });
+
+    // --- Page Initialization ---
+
+    // 1. Populate Provinces
+    locations.forEach(province => {
+        const option = document.createElement('option');
+        option.value = province.id;
+        option.textContent = province.name;
+        if (province.id === initialProvinceId) option.selected = true;
+        provinceSelect.appendChild(option);
+    });
+
+    // 2. Cascade initial values if editing an existing Gym instance
+    if (initialProvinceId) {
+        loadCounties(initialProvinceId, initialCountyId);
+        if (initialCountyId) {
+            loadCities(initialProvinceId, initialCountyId, initialCityId);
+        }
+    }
+</script>
 
 <script>
     const latitudeValue = "{{ object.latitude|default:'' }}";

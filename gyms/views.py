@@ -16,7 +16,36 @@ from members.models import Member, Status
 from memberships.models import Membership
 
 from .forms import GymCreationForm
-from .models import Gender, Gym
+from .models import Gender, Gym, Province
+
+
+def get_location():
+
+    locations = [
+        {
+            "id": province.id,
+            "name": province.name,
+            "counties": [
+                {
+                    "id": county.id,
+                    "name": county.name,
+                    "cities": [
+                        {
+                            "id": city.id,
+                            "name": city.name,
+                        }
+                        for city in county.cities.all().order_by("name")
+                    ],
+                }
+                for county in province.counties.all().order_by("name")
+            ],
+        }
+        for province in Province.objects.prefetch_related("counties__cities").order_by(
+            "name"
+        )
+    ]
+
+    return locations
 
 
 class OwnedGymsList(LoginRequiredMixin, ListView):
@@ -51,6 +80,7 @@ class CreateGym(LoginRequiredMixin, CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["NESHAN_MAP_API_KEY"] = settings.NESHAN_MAP_API_KEY
+        context["locations"] = get_location()
         return context
 
     def get_success_url(self):
@@ -73,6 +103,7 @@ class UpdateGym(LoginRequiredMixin, UpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["NESHAN_MAP_API_KEY"] = settings.NESHAN_MAP_API_KEY
+        context["locations"] = get_location()
         return context
 
     def get_queryset(self):

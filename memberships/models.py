@@ -14,7 +14,7 @@ class Status(models.IntegerChoices):
 
 class Membership(models.Model):
     member = models.ForeignKey(
-        Member, on_delete=models.PROTECT, related_name="memberships"
+        Member, on_delete=models.CASCADE, related_name="memberships"
     )
 
     fee_amount = models.PositiveIntegerField(
