@@ -10,6 +10,8 @@ class MemberCreationForm(forms.ModelForm):
         self.gym = kwargs.pop("gym")
         super().__init__(*args, **kwargs)
 
+        self.fields["session"].queryset = self.gym.sessions.all()
+
     def clean_phone_number(self):
         phone_number = self.cleaned_data["phone_number"]
         if phone_number is not None:

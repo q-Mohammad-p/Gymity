@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 
 from accounts.models import Gender
 from gyms.models import Gym
+from gym_sessions.models import GymSession
 from validators.validators import (
     iranian_phone_number_validator,
     persian_input_validator,
@@ -39,6 +40,15 @@ class Member(models.Model):
 
     gender = models.PositiveSmallIntegerField(
         _("جنسیت"), choices=Gender.choices, null=False, blank=False
+    )
+
+    session = models.ForeignKey(
+        GymSession,
+        verbose_name=_("سانس"),
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="members",
     )
 
     join_date = models.DateTimeField(auto_now_add=True)

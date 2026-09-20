@@ -1,0 +1,9 @@
+{% extends "main.html" %}
+{% block content %}
+<a href={%url "gyms:gym_sessions:add-session" gym_slug=gym.slug gym_pk=gym.pk%}><button>افزودن سانس جدید</button></a>
+<hr>
+
+    {% for gym_session in gym_sessions %}
+        <a href="{{gym_session.get_absolute_url}}">{{gym_session.name}} | {{gym_session.start_time}} | {{gym_session.end_time}}</a><hr>
+    {% endfor %}
+{% endblock content %}

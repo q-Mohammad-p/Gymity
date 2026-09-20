@@ -1,4 +1,4 @@
-from django.urls import path, include
+from django.urls import include, path
 
 from . import views
 
@@ -18,4 +18,5 @@ urlpatterns = [
         name="gym-management",
     ),
     path("<int:gym_pk>/<str:gym_slug>/members/", include("members.urls")),
+    path("<int:gym_pk>/<str:gym_slug>/sessions/", include("gym_sessions.urls")),
 ]

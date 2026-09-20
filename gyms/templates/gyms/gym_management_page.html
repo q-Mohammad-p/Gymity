@@ -4,6 +4,7 @@
     {{over_due_number}}
     <hr>
     <button><a href={%url "gyms:members:add-member" gym_slug=gym.slug gym_pk=gym.pk %}>افزودن عضو جدید</a></button>
+    <button><a href={%url "gyms:gym_sessions:session-list" gym_slug=gym.slug gym_pk=gym.pk %}>لیست سانس‌ها</a></button>
     <hr>
     {% for member in gym.members.all %}
         <a href={%url "gyms:members:member-details" gym_pk=gym.pk gym_slug=gym.slug member_slug=member.slug pk=member.id %}>{{member}} 

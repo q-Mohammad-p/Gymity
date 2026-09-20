@@ -39,9 +39,7 @@ class CreateMember(GetGymMixin, CreateView):
     form_class = MemberCreationForm
 
     def get_success_url(self):
-        return reverse(
-            "gyms:gym-management", kwargs={"slug": self.gym.slug, "pk": self.gym.id}
-        )
+        return self.gym.get_management_url()
 
     def form_valid(self, form):
         form.instance.gym = self.gym

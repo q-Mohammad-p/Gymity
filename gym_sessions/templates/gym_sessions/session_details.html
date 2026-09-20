@@ -1,0 +1,19 @@
+{% extends "main.html" %}
+{% block content %}
+
+    <a href={%url "gyms:gym_sessions:update_session" gym_pk=session.gym.pk gym_slug=session.gym.slug pk=session.pk %}><button>ویرایش</button></a>
+    <a href={%url "gyms:gym_sessions:add_members" gym_pk=session.gym.pk gym_slug=session.gym.slug pk=session.pk %}><button>افزودن عضو به این سانس</button></a>
+    <hr>
+    نام : {{session.name}}<hr>
+    زمان شروع: {{session.start_time}}<hr>
+    زمان پایان: {{session.end_time}}<hr>
+    ظرفیت: {{session.capacity}}<hr>
+    تعد اعضای ثبت شده در این سانس: {{session.members_count}}<hr>
+
+    {% for member in session.members.all %}
+    <a href={{member.get_absolute_url}}>
+        {{member}} | 
+        {% if member.is_over_duo %}بدهکار {% else %} پرداخت شده {% endif %}</a><hr>
+    {% endfor %}
+
+{% endblock content %}

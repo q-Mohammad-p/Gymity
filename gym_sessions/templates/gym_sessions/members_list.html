@@ -1,0 +1,12 @@
+{% extends "main.html" %}
+{% block content %}
+    <form method="post" >
+        {% csrf_token %}
+        {% comment %} {% for member in members %}
+            <input type="checkbox" value={{member.id}}>{{member}}<hr>
+        {% endfor %} {% endcomment %}
+        {{form.as_p}}
+        <input type="submit" value="ثبت">
+    </form>
+
+{% endblock content %}
