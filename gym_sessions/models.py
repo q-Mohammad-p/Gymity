@@ -1,5 +1,6 @@
 from django.db import models
 from django.urls import reverse
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 from gyms.models import Gym
@@ -13,6 +14,7 @@ class GymSession(models.Model):
     capacity = models.PositiveIntegerField(
         _("ظرفیت"), null=False, blank=False, default=50
     )
+    slug = models.SlugField(allow_unicode=True, null=False, blank=False)
 
     is_active = models.BooleanField(_("وضعیت"), default=True, blank=False)
 
@@ -22,5 +24,15 @@ class GymSession(models.Model):
     def get_absolute_url(self):
         return reverse(
             "gyms:gym_sessions:session-details",
-            kwargs={"pk": self.pk, "gym_pk": self.gym.pk, "gym_slug": self.gym.slug},
+            kwargs={
+                "pk": self.pk,
+                "slug": self.slug,
+                "gym_pk": self.gym.pk,
+                "gym_slug": self.gym.slug,
+            },
         )
+
+    def save(self, *args, **kwargs):
+        if self.slug is None:
+            self.slug = slugify(self.name, allow_unicode=True)
+        return super().save(*args, **kwargs)

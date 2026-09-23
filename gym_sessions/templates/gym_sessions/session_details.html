@@ -1,8 +1,9 @@
 {% extends "main.html" %}
 {% block content %}
 
-    <a href={%url "gyms:gym_sessions:update_session" gym_pk=session.gym.pk gym_slug=session.gym.slug pk=session.pk %}><button>ویرایش</button></a>
-    <a href={%url "gyms:gym_sessions:add_members" gym_pk=session.gym.pk gym_slug=session.gym.slug pk=session.pk %}><button>افزودن عضو به این سانس</button></a>
+    <a href={%url "gyms:gym_sessions:update_session" gym_pk=session.gym.pk gym_slug=session.gym.slug pk=session.pk slug=session.slug%}><button>ویرایش</button></a>
+    <a href={%url "gyms:gym_sessions:add_members" gym_pk=session.gym.pk gym_slug=session.gym.slug pk=session.pk slug=session.slug %}><button>افزودن عضو به این سانس</button></a>
+    <a href={%url "gyms:gym_sessions:delete_gym_session" gym_pk=session.gym.pk gym_slug=session.gym.slug slug=session.slug pk=session.pk %}><button>حذف سانس</button></a>
     <hr>
     نام : {{session.name}}<hr>
     زمان شروع: {{session.start_time}}<hr>
@@ -13,7 +14,9 @@
     {% for member in session.members.all %}
     <a href={{member.get_absolute_url}}>
         {{member}} | 
-        {% if member.is_over_duo %}بدهکار {% else %} پرداخت شده {% endif %}</a><hr>
+        {% if member.is_over_duo %}بدهکار {% else %} پرداخت شده {% endif %}</a>
+        <form method="post" action="{%url "gyms:gym_sessions:delete_member_from_session" gym_pk=session.gym.pk gym_slug=session.gym.slug session_pk=session.pk pk=member.pk slug=session.slug %}">
+            {% csrf_token %}<button type="submit">خذف از سانس</button></from><hr>
     {% endfor %}
 
 {% endblock content %}

@@ -49,9 +49,11 @@ class GymSessionUpdateForm(GymSessionForm):
 
 class MembersListForm(forms.Form):
     def __init__(self, *args, **kwargs):
-        gym = kwargs.pop("gym")
+        self.gym_session = kwargs.pop("gym_session")
         super().__init__(*args, **kwargs)
-        self.fields["members"].queryset = Member.objects.filter(gym=gym, session=None)
+        self.fields["members"].queryset = Member.objects.filter(
+            gym=self.gym_session.gym, session=None
+        )
         self.fields["members"].error_messages["invalid_choice"] = _(
             "گزنه انخاب شده معتبر نیست."
         )
@@ -60,3 +62,22 @@ class MembersListForm(forms.Form):
         queryset=Member.objects.none(),
         widget=forms.widgets.CheckboxSelectMultiple,
     )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        members = cleaned_data.get("members")
+
+        if not members:
+            return cleaned_data
+
+        available_capacity = (
+            self.gym_session.capacity - self.gym_session.members.count()
+        )
+
+        if len(members) > available_capacity:
+            raise ValidationError(
+                _("فقط %(count)s ظرفیت برای این سانس باقی مانده است.")
+                % {"count": available_capacity}
+            )
+
+        return cleaned_data

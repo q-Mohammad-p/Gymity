@@ -1,24 +1,29 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Count, Exists, F, OuterRef, Prefetch, Sum
+from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
     CreateView,
+    DeleteView,
     DetailView,
+    FormView,
     ListView,
     UpdateView,
-    FormView,
+    View,
 )
 
+from django.core.exceptions import ValidationError
+
 from gyms.models import Gym
-from members.models import Member, Status as member_status
+from members.models import Member
+from members.models import Status as member_status
 from memberships.models import Membership, Status
 
 from .forms import GymSessionCreationForm, GymSessionUpdateForm, MembersListForm
 from .models import GymSession
-
-from django.db.models import F, Count, Exists, OuterRef, Prefetch, Sum
 
 
 class GetGymMixin(LoginRequiredMixin):
@@ -109,45 +114,71 @@ class GymSessionList(GetGymMixin, ListView):
         return context
 
 
+class DeleteGymSession(GetGymMixin, DeleteView):
+    model = GymSession
+    template_name = "delete.html"
+
+    def get_success_url(self):
+        return reverse(
+            "gyms:gym_sessions:session-list",
+            kwargs={"gym_pk": self.gym.id, "gym_slug": self.gym.slug},
+        )
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, _("سانس با موفقیت حذف شد."))
+        return response
+
+
 class AddMemberToSession(GetGymMixin, FormView):
     template_name = "gym_sessions/members_list.html"
     form_class = MembersListForm
 
     def get_success_url(self):
-        return reverse(
-            "gyms:gym_sessions:session-details",
-            kwargs={
-                "gym_slug": self.gym.slug,
-                "gym_pk": self.gym.pk,
-                "pk": self.kwargs["pk"],
-            },
-        )
+        # return reverse(
+        #     "gyms:gym_sessions:session-details",
+        #     kwargs={
+        #         "slug": self.kwargs["slug"],
+        #         "gym_slug": self.gym.slug,
+        #         "gym_pk": self.gym.pk,
+        #         "pk": self.kwargs["pk"],
+        #     },
+        # )
+        return self.gym_session.get_absolute_url()
+
+    def dispatch(self, request, *args, **kwargs):
+        return super().dispatch(request, *args, **kwargs)
 
     def get_form_kwargs(self):
+        self.gym_session = get_object_or_404(
+            GymSession.objects.annotate(members_count=Count("members__id")),
+            id=self.kwargs["pk"],
+            gym=self.gym,
+        )
+
         kwargs = super().get_form_kwargs()
-        kwargs["gym"] = self.gym
+        kwargs["gym_session"] = self.gym_session
         return kwargs
 
     def form_valid(self, form):
-
-        session = get_object_or_404(GymSession, id=self.kwargs["pk"], gym=self.gym)
-
         members = form.cleaned_data["members"]
-        members.update(session=session)
+        members.update(session=self.gym_session)
         messages.success(
             self.request, _("اعضای انتخاب شده باو موفقیت به سانس اضافه شدند.")
         )
         return super().form_valid(form)
 
-    # def form_valid(self, form):
-    #     session = get_object_or_404(
-    #         GymSession,
-    #         pk=self.kwargs["pk"],
-    #         gym=self.gym,
-    #     )
 
-    #     members = form.cleaned_data["members"]
+class DeleteMemberFromSession(GetGymMixin, View):
+    def post(self, *args, **kwargs):
+        gym_session = get_object_or_404(
+            GymSession, gym=self.gym, pk=self.kwargs["session_pk"]
+        )
 
-    #     members.update(session=session)
+        member = Member.objects.filter(
+            gym=self.gym, session=gym_session, pk=self.kwargs["pk"]
+        )
 
-    #     return super().form_valid(form)
+        member.update(session=None)
+
+        return HttpResponseRedirect(gym_session.get_absolute_url())

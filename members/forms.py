@@ -25,10 +25,22 @@ class MemberCreationForm(forms.ModelForm):
 
     def clean_gender(self):
         gender = self.cleaned_data["gender"]
-        print(gender)
+
         if self.gym.gender != 3 and self.gym.gender != gender:
             raise ValidationError(_("جنسیت نامعتبر است."))
         return gender
+
+    def clean(self, *args, **kwargs):
+        cleaned_data = super().clean(*args, **kwargs)
+        gym_session = cleaned_data.get("session")
+
+        if not gym_session:
+            return cleaned_data
+
+        if gym_session.members.count() >= gym_session.capacity:
+            raise ValidationError(_(f"سانس انتخاب شده ظرفیت ندارد."))
+
+        return cleaned_data
 
     class Meta:
         model = Member
@@ -41,7 +53,6 @@ class MemberUpdateForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
     def clean_phone_number(self):
-        print(self.instance)
         phone_number = self.cleaned_data["phone_number"]
         if phone_number is not None:
             member_exists = (
@@ -55,10 +66,21 @@ class MemberUpdateForm(forms.ModelForm):
 
     def clean_gender(self):
         gender = self.cleaned_data["gender"]
-        print(gender)
         if self.gym.gender != 3 and self.gym.gender != gender:
             raise ValidationError(_("جنسیت نامعتبر است."))
         return gender
+
+    def clean(self, *args, **kwargs):
+        cleaned_data = super().clean(*args, **kwargs)
+        gym_session = cleaned_data.get("session")
+
+        if not gym_session:
+            return cleaned_data
+
+        if gym_session.members.count() >= gym_session.capacity:
+            raise ValidationError(_(f"سانس انتخاب شده ظرفیت ندارد."))
+
+        return cleaned_data
 
     class Meta:
         model = Member
