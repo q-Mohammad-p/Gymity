@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "memberships",
     "payments",
     "gym_sessions",
+    "attendances",
 ]
 
 MIDDLEWARE = [
@@ -130,7 +131,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = "UTC"
+TIME_ZONE = "Asia/Tehran"
 
 USE_I18N = True
 

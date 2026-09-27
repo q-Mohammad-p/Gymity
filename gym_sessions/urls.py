@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, include
 
 from . import views
 
@@ -31,5 +31,9 @@ urlpatterns = [
         "<str:slug>/<int:session_pk>/<int:pk>",
         views.DeleteMemberFromSession.as_view(),
         name="delete_member_from_session",
+    ),
+    path(
+        "<str:session_slug>/<int:session_pk>/Attendance/",
+        include("attendances.urls"),
     ),
 ]

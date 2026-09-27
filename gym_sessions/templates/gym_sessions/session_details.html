@@ -4,6 +4,7 @@
     <a href={%url "gyms:gym_sessions:update_session" gym_pk=session.gym.pk gym_slug=session.gym.slug pk=session.pk slug=session.slug%}><button>ویرایش</button></a>
     <a href={%url "gyms:gym_sessions:add_members" gym_pk=session.gym.pk gym_slug=session.gym.slug pk=session.pk slug=session.slug %}><button>افزودن عضو به این سانس</button></a>
     <a href={%url "gyms:gym_sessions:delete_gym_session" gym_pk=session.gym.pk gym_slug=session.gym.slug slug=session.slug pk=session.pk %}><button>حذف سانس</button></a>
+    <a href={%url "gyms:gym_sessions:session_attendance:create_attendance" gym_pk=session.gym.pk gym_slug=session.gym.slug session_slug=session.slug session_pk=session.pk %}><button>حضور و غیاب</button></a>
     <hr>
     نام : {{session.name}}<hr>
     زمان شروع: {{session.start_time}}<hr>

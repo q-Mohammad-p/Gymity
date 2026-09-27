@@ -14,7 +14,7 @@ class GymSession(models.Model):
     capacity = models.PositiveIntegerField(
         _("ظرفیت"), null=False, blank=False, default=50
     )
-    slug = models.SlugField(allow_unicode=True, null=False, blank=False)
+    slug = models.SlugField(allow_unicode=True, null=True, blank=False)
 
     is_active = models.BooleanField(_("وضعیت"), default=True, blank=False)
 

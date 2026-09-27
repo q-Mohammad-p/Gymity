@@ -1,0 +1,607 @@
+{% extends "main.html" %}
+
+{% load get_item %}
+
+{% block content %}
+
+<div class="SessionAttendance-page">
+
+    <!-- Header -->
+    <div class="SessionAttendance-header">
+        <div>
+            <div class="page-kicker">SESSION SessionAttendance</div>
+            <h1>SessionAttendance History</h1>
+            <p>{{ current_month_name }}</p>
+        </div>
+
+        <div class="SessionAttendance-legend">
+            <div class="legend-item">
+                <span class="legend-dot present"></span>
+                <span>Present</span>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot absent"></span>
+                <span>Absent</span>
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot none"></span>
+                <span>Not recorded</span>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Table Card -->
+    <div class="SessionAttendance-card">
+
+        <div class="table-scroll">
+
+            <table class="SessionAttendance-table">
+
+                <thead>
+                    <tr>
+
+                        <th class="member-column">
+                            <span>Member</span>
+                        </th>
+
+                        {% for day in month_days %}
+                            <th class="day-column">
+                                {{ day }}
+                            </th>
+                        {% endfor %}
+
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for key, value in members.items %}
+
+                        <tr>
+
+                            <td class="member-cell">
+                                <div class="member-info">
+                                    <div class="member-avatar">
+                                        {{ key.name|first|upper }}
+                                    </div>
+
+                                    <div class="member-details">
+                                        <span class="member-name">
+                                            {{ key.name }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+
+
+                            {% for day in month_days %}
+
+                                <td class="status-cell">
+
+                                    {% if day in value %}
+                                    {% with SessionAttendance=value|get_attendance:day %}
+                                        <a href={% url "gyms:gym_sessions:session_attendance:update_attendance" gym_pk=gym.pk gym_slug=gym.slug session_pk=gym_session.pk session_slug=gym_session.slug pk=SessionAttendance.pk %}
+                                        {% if value|get_status:day == 1 %}
+                                            <span
+                                                class="SessionAttendance-status present"
+                                                title="Present"
+                                                aria-label="Present"
+                                            >
+                                                ✓
+                                            </span>
+                                                
+                                        {% elif value|get_status:day == 0 %}
+
+                                            <span
+                                                class="SessionAttendance-status absent"
+                                                title="Absent"
+                                                aria-label="Absent"
+                                            >
+                                                ×
+                                            </span>
+                                        </a>
+                                        {% endif %}
+                                            
+                                        {% endwith %}
+
+                                    {% else %}
+
+                                        <span
+                                            class="SessionAttendance-status not-recorded"
+                                            title="Not recorded"
+                                            aria-label="Not recorded"
+                                        >
+                                            —
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            {% endfor %}
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td
+                                colspan="{{ month_days|length|add:1 }}"
+                                class="empty-state"
+                            >
+                                <div class="empty-icon">👤</div>
+                                <strong>No members found</strong>
+                                <span>
+                                    There are no members assigned to this session.
+                                </span>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+/* =========================================================
+   Page
+   ========================================================= */
+
+.SessionAttendance-page {
+    width: 100%;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   Header
+   ========================================================= */
+
+.SessionAttendance-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+
+    margin-bottom: 20px;
+}
+
+.page-kicker {
+    margin-bottom: 6px;
+
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+
+    color: #64748b;
+}
+
+.SessionAttendance-header h1 {
+    margin: 0;
+
+    font-size: 1.65rem;
+    line-height: 1.2;
+    font-weight: 700;
+
+    color: #0f172a;
+}
+
+.SessionAttendance-header p {
+    margin: 6px 0 0;
+
+    font-size: 0.9rem;
+    color: #64748b;
+}
+
+
+/* =========================================================
+   Legend
+   ========================================================= */
+
+.SessionAttendance-legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    padding: 10px 14px;
+
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    font-size: 0.78rem;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.legend-dot {
+    width: 9px;
+    height: 9px;
+
+    border-radius: 50%;
+}
+
+.legend-dot.present {
+    background: #22c55e;
+}
+
+.legend-dot.absent {
+    background: #ef4444;
+}
+
+.legend-dot.none {
+    background: #cbd5e1;
+}
+
+
+/* =========================================================
+   Card
+   ========================================================= */
+
+.SessionAttendance-card {
+    overflow: hidden;
+
+    background: #ffffff;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+
+    box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.03),
+        0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+
+/* =========================================================
+   Table
+   ========================================================= */
+
+.table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
+
+    /*
+     * Keeps the table usable when there are many members.
+     */
+    max-height: calc(100vh - 220px);
+
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.SessionAttendance-table {
+    width: max-content;
+    min-width: 100%;
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    font-size: 0.8rem;
+}
+
+
+/* =========================================================
+   Header cells
+   ========================================================= */
+
+.SessionAttendance-table thead th {
+    position: sticky;
+    top: 0;
+
+    height: 42px;
+
+    background: #f8fafc;
+
+    color: #64748b;
+
+    font-size: 0.72rem;
+    font-weight: 700;
+
+    border-bottom: 1px solid #e2e8f0;
+
+    z-index: 5;
+}
+
+.member-column {
+    position: sticky !important;
+    left: 0;
+
+    width: 220px;
+    min-width: 220px;
+
+    padding: 0 18px;
+
+    text-align: left;
+
+    z-index: 10 !important;
+
+    background: #f8fafc !important;
+
+    border-right: 1px solid #e2e8f0;
+}
+
+.day-column {
+    width: 40px;
+    min-width: 40px;
+
+    text-align: center;
+}
+
+
+/* =========================================================
+   Body cells
+   ========================================================= */
+
+.SessionAttendance-table tbody td {
+    height: 48px;
+
+    border-bottom: 1px solid #f1f5f9;
+    border-right: 1px solid #f8fafc;
+
+    background: #ffffff;
+}
+
+.SessionAttendance-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.SessionAttendance-table tbody tr:hover td {
+    background: #f8fafc;
+}
+
+
+/* =========================================================
+   Member column
+   ========================================================= */
+
+.member-cell {
+    position: sticky;
+    left: 0;
+
+    width: 220px;
+    min-width: 220px;
+
+    padding: 0 18px;
+
+    background: #ffffff !important;
+
+    border-right: 1px solid #e2e8f0 !important;
+
+    z-index: 4;
+}
+
+.SessionAttendance-table tbody tr:hover .member-cell {
+    background: #f8fafc !important;
+}
+
+.member-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-width: 0;
+}
+
+.member-avatar {
+    flex: 0 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    border-radius: 50%;
+
+    background: #f1f5f9;
+    color: #475569;
+
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.member-details {
+    min-width: 0;
+}
+
+.member-name {
+    display: block;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    color: #1e293b;
+
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   SessionAttendance cells
+   ========================================================= */
+
+.status-cell {
+    width: 40px;
+    min-width: 40px;
+
+    text-align: center;
+    vertical-align: middle;
+}
+
+.SessionAttendance-status {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 25px;
+    height: 25px;
+
+    border-radius: 50%;
+
+    font-size: 0.78rem;
+    font-weight: 800;
+
+    line-height: 1;
+
+    transition:
+        transform 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.SessionAttendance-status:hover {
+    transform: scale(1.08);
+}
+
+
+/* Present */
+
+.SessionAttendance-status.present {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+
+/* Absent */
+
+.SessionAttendance-status.absent {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+
+/* Not recorded */
+
+.SessionAttendance-status.not-recorded {
+    background: #f8fafc;
+    color: #cbd5e1;
+
+    font-size: 0.7rem;
+}
+
+
+/* =========================================================
+   Empty state
+   ========================================================= */
+
+.empty-state {
+    height: 220px;
+
+    text-align: center;
+
+    color: #64748b;
+}
+
+.empty-state > div,
+.empty-state > strong,
+.empty-state > span {
+    display: block;
+}
+
+.empty-icon {
+    margin-bottom: 10px;
+
+    font-size: 2rem;
+}
+
+.empty-state strong {
+    margin-bottom: 4px;
+
+    color: #334155;
+
+    font-size: 0.9rem;
+}
+
+.empty-state span {
+    font-size: 0.78rem;
+}
+
+
+/* =========================================================
+   Scrollbar
+   ========================================================= */
+
+.table-scroll::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+.table-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.table-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+}
+
+.table-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+
+/* =========================================================
+   Responsive
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .SessionAttendance-page {
+        padding: 12px;
+    }
+
+    .SessionAttendance-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .SessionAttendance-header h1 {
+        font-size: 1.35rem;
+    }
+
+    .SessionAttendance-legend {
+        width: 100%;
+        box-sizing: border-box;
+
+        justify-content: space-between;
+    }
+
+    .member-column,
+    .member-cell {
+        width: 170px;
+        min-width: 170px;
+    }
+
+}
+
+</style>
+
+{% endblock content %}

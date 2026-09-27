@@ -38,13 +38,13 @@ class GymSessionForm(forms.ModelForm):
 class GymSessionCreationForm(GymSessionForm):
     class Meta:
         model = GymSession
-        exclude = ["gym", "is_active"]
+        exclude = ["gym", "is_active", "slug"]
 
 
 class GymSessionUpdateForm(GymSessionForm):
     class Meta:
         model = GymSession
-        exclude = ["gym"]
+        exclude = ["gym", "slug"]
 
 
 class MembersListForm(forms.Form):

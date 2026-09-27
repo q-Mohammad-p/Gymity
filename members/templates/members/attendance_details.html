@@ -1,0 +1,338 @@
+{% extends "main.html" %}
+
+{% block content %}
+<style>
+    .SessionAttendance-wrapper {
+        max-width: 1100px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #1e293b;
+        direction: rtl;
+    }
+
+    /* Header Section */
+    .SessionAttendance-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        background: #ffffff;
+        padding: 1.5rem;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .member-profile {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background-color: #4f46e5;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.25rem;
+    }
+
+    .member-info h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 700;
+    }
+
+    .member-info p {
+        margin: 0.25rem 0 0 0;
+        font-size: 0.875rem;
+        color: #64748b;
+    }
+
+    /* Month Navigation */
+    .month-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .nav-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background-color: #f1f5f9;
+        color: #334155;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 1.25rem;
+        font-weight: bold;
+        transition: background-color 0.2s ease;
+    }
+
+    .nav-btn:hover {
+        background-color: #cbd5e1;
+    }
+
+    .current-month-display {
+        font-size: 1.15rem;
+        font-weight: 700;
+        min-width: 140px;
+        text-align: center;
+    }
+
+    /* Summary Bar */
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .metric-card {
+        background: #ffffff;
+        padding: 1.25rem;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .metric-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+    }
+
+    .metric-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin-top: 0.25rem;
+    }
+
+    .metric-value.present { color: #16a34a; }
+    .metric-value.absent { color: #dc2626; }
+    .metric-value.none { color: #94a3b8; }
+
+    /* Grid Layout */
+    .grid-container {
+        background: #ffffff;
+        padding: 1.5rem;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .SessionAttendance-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+
+    .day-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.85rem;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        text-align: center;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .day-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .day-name {
+        font-size: 0.75rem;
+        font-weight: 600;
+        opacity: 0.75;
+    }
+
+    .day-number {
+        font-size: 1.35rem;
+        font-weight: 800;
+        margin: 0.25rem 0;
+    }
+
+    .day-status {
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.2rem 0.5rem;
+        border-radius: 6px;
+    }
+
+    /* Card Status Themes */
+    .day-card.present {
+        background-color: #f0fdf4;
+        border-color: #bbf7d0;
+        color: #15803d;
+    }
+
+    .day-card.absent {
+        background-color: #fef2f2;
+        border-color: #fecaca;
+        color: #b91c1c;
+    }
+
+    .day-card.none {
+        background-color: #f8fafc;
+        border-color: #f1f5f9;
+        color: #94a3b8;
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.4);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+    }
+
+    .modal-card {
+        background: #ffffff;
+        padding: 1.5rem;
+        border-radius: 16px;
+        max-width: 320px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .close-btn {
+        margin-top: 1rem;
+        background: #0f172a;
+        color: #ffffff;
+        border: none;
+        padding: 0.5rem 1.25rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+</style>
+
+<div class="SessionAttendance-wrapper">
+    <!-- Header -->
+    <div class="SessionAttendance-header">
+        <div class="member-profile">
+            <div class="avatar">
+                {{ member.first_name|first }}{{ member.last_name|first }}
+            </div>
+            <div class="member-info">
+                <h1>{{ member.name }}</h1>
+                <p>گزارش حضور و غیاب &bull; {{ member.session.name|default:"جلسه عمومی" }}</p>
+            </div>
+        </div>
+
+        <!-- Month Navigation Controls -->
+        <div class="month-nav">
+            <a href="?m={{ date_info.prev_month }}" class="nav-btn" title="ماه قبل">&rarr;</a>
+            <div class="current-month-display">
+                {{ date_info.month_name }} {{ date_info.current_year }}
+            </div>
+            <a href="?m={{ date_info.next_month }}" class="nav-btn" title="ماه بعد">&larr;</a>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-label">روزهای حاضر</div>
+            <div class="metric-value present">{{ present_count }} روز</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">روزهای غائب</div>
+            <div class="metric-value absent">{{ absent_count }} روز</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-label">ثبت نشده / بدون جلسه</div>
+            <div class="metric-value none">{{ unrecorded_count }} روز</div>
+        </div>
+    </div>
+
+    <!-- SessionAttendance Grid -->
+    <div class="grid-container">
+        <h2 style="margin: 0; font-size: 1.1rem; font-weight: 700;">تقویم ماهانه</h2>
+        <div class="SessionAttendance-grid">
+            {% for day in days_list %}
+                <div class="day-card {{ day.status_code }}"
+                     data-day="{{ day.day_number }}"
+                     data-date="{{ day.jalali_date }}"
+                     data-status="{{ day.status_label }}">
+                    
+                    <span class="day-name">{{ day.weekday_name }}</span>
+                    <span class="day-number">{{ day.day_number }}</span>
+                    
+                    <span class="day-status">
+                        {% if day.status == 1 %}
+                            ✓ حاضر
+                        {% elif day.status == 0 %}
+                            ✕ غایب
+                        {% else %}
+                            — ثبت‌نشده
+                        {% endif %}
+                    </span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Details Modal -->
+<div id="statusModal" class="modal-overlay">
+    <div class="modal-card">
+        <h3 id="modalTitle" style="margin: 0 0 0.5rem 0;">جزئیات روز</h3>
+        <p id="modalBody" style="margin: 0; color: #64748b;"></p>
+        <button class="close-btn" onclick="closeModal()">بستن</button>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const cards = document.querySelectorAll('.day-card');
+        const modal = document.getElementById('statusModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+
+        cards.forEach(card => {
+            card.addEventListener('click', function () {
+                const day = this.dataset.day;
+                const date = this.dataset.date;
+                const status = this.dataset.status;
+
+                modalTitle.textContent = `روز ${day} - ${date}`;
+                modalBody.textContent = `وضعیت: ${status}`;
+                modal.style.display = 'flex';
+            });
+        });
+    });
+
+    function closeModal() {
+        document.getElementById('statusModal').style.display = 'none';
+    }
+
+    window.addEventListener('click', function (e) {
+        const modal = document.getElementById('statusModal');
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+</script>
+{% endblock %}

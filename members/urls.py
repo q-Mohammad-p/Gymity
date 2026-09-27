@@ -24,6 +24,11 @@ urlpatterns = [
         name="delete-member",
     ),
     path(
+        "<int:pk>/<str:member_slug>/Attendance/",
+        views.MemberAttendanceDetails.as_view(),
+        name="attendance_details",
+    ),
+    path(
         "<int:member_pk>/<str:member_slug>/membership/<int:pk>/",
         include("memberships.urls"),
     ),
