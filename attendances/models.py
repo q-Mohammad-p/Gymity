@@ -11,7 +11,7 @@ class Attendance(models.Model):
     #     GymSession, on_delete=models.CASCADE, related_name="session_attendance"
     # )
     member = models.ForeignKey(
-        Member, on_delete=models.CASCADE, related_name="session_attendance"
+        Member, on_delete=models.CASCADE, related_name="attendance"
     )
 
     # date = models.DateField(verbose_name=_("تاریخ"), auto_now_add=True)

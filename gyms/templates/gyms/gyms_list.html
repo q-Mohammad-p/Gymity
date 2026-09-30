@@ -1,0 +1,344 @@
+{% extends "main.html" %}
+
+{% block content %}
+
+<form method="get" id="filter-form">
+
+    <!-- Search -->
+    <div>
+        <input
+            type="text"
+            name="q"
+            value="{{ request.GET.q|default:'' }}"
+            placeholder="جستجوی باشگاه..."
+        >
+    </div>
+
+
+    <!-- Province -->
+    <div>
+        <label for="province">
+            استان:
+        </label>
+
+        <select id="province">
+
+            <option value="">
+                همه استان‌ها
+            </option>
+
+            {% for province in locations %}
+
+                <option
+                    value="{{ province.name }}"
+                    {% if request.resolver_match.kwargs.province == province.name %}
+                        selected
+                    {% endif %}
+                >
+                    {{ province.name }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+    </div>
+
+
+    <!-- City -->
+    <div>
+        <label for="city">
+            شهر:
+        </label>
+
+        <select id="city" disabled>
+
+            <option value="">
+                همه شهرها
+            </option>
+
+        </select>
+    </div>
+
+
+    <!-- Sport -->
+    <div>
+        <label for="sport_type">
+            رشته ورزشی:
+        </label>
+
+        <select id="sport_type">
+
+            <option value="">
+                همه رشته‌ها
+            </option>
+
+            {% for sport in sport_types %}
+
+                <option
+                    value="{{ sport.slug }}"
+                    {% if request.resolver_match.kwargs.sport_type == sport.slug %}
+                        selected
+                    {% endif %}
+                >
+                    {{ sport.name_fr }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+    </div>
+
+
+    <button type="submit">
+        اعمال فیلتر
+    </button>
+
+    <a href="{% url 'gyms:all-list' %}">
+        حذف فیلترها
+    </a>
+
+</form>
+
+
+<hr>
+
+
+<!-- Gyms -->
+
+{% for gym in gyms %}
+
+    <a href="{{ gym.get_absolute_url }}">
+        {{ gym.name }}
+    </a>
+
+    <hr>
+
+{% empty %}
+
+    <p>
+        هیچ باشگاهی پیدا نشد.
+    </p>
+
+{% endfor %}
+
+
+{{ locations|json_script:"locations-data" }}
+
+
+<script>
+
+const locations = JSON.parse(
+    document.getElementById("locations-data").textContent
+);
+
+const provinceSelect =
+    document.getElementById("province");
+
+const citySelect =
+    document.getElementById("city");
+
+const sportSelect =
+    document.getElementById("sport_type");
+
+const searchInput =
+    document.querySelector('input[name="q"]');
+
+const form =
+    document.getElementById("filter-form");
+
+
+const currentProvince =
+    "{{ request.resolver_match.kwargs.province|default:'' }}";
+
+const currentCity =
+    "{{ request.resolver_match.kwargs.city|default:'' }}";
+
+
+function loadCities(provinceName, selectedCity = "") {
+
+    citySelect.innerHTML = "";
+
+    const defaultOption =
+        document.createElement("option");
+
+    defaultOption.value = "";
+    defaultOption.textContent = "همه شهرها";
+
+    citySelect.appendChild(defaultOption);
+
+
+    if (!provinceName) {
+
+        citySelect.disabled = true;
+
+        return;
+    }
+
+
+    const province = locations.find(
+        province => province.name === provinceName
+    );
+
+
+    if (!province) {
+
+        citySelect.disabled = true;
+
+        return;
+    }
+
+
+    for (const county of province.counties) {
+
+        for (const city of county.cities) {
+
+            const option =
+                document.createElement("option");
+
+            option.value = city.name;
+            option.textContent = city.name;
+
+
+            if (city.name === selectedCity) {
+                option.selected = true;
+            }
+
+
+            citySelect.appendChild(option);
+        }
+    }
+
+
+    citySelect.disabled = false;
+}
+
+
+provinceSelect.addEventListener(
+    "change",
+    function () {
+
+        loadCities(this.value);
+
+    }
+);
+
+
+function buildUrl() {
+
+    const province =
+        provinceSelect.value;
+
+    const city =
+        citySelect.value;
+
+    const sport =
+        sportSelect.value;
+
+    const q =
+        searchInput.value.trim();
+
+
+    let url = "/gyms/";
+
+
+    /*
+     * Province
+     */
+
+    if (province) {
+
+        url +=
+            encodeURIComponent(province)
+            + "/";
+
+
+        /*
+         * Province + City
+         */
+
+        if (city) {
+
+            url +=
+                "city/"
+                + encodeURIComponent(city)
+                + "/";
+        }
+
+
+        /*
+         * Province + Sport
+         * OR
+         * Province + City + Sport
+         */
+
+        if (sport) {
+
+            url +=
+                "sport/"
+                + encodeURIComponent(sport)
+                + "/";
+        }
+
+    }
+
+
+    /*
+     * Sport only
+     */
+
+    else if (sport) {
+
+        url +=
+            "sport/"
+            + encodeURIComponent(sport)
+            + "/";
+    }
+
+
+    /*
+     * Search
+     */
+
+    if (q) {
+
+        url +=
+            "?q="
+            + encodeURIComponent(q);
+    }
+
+
+    return url;
+}
+
+
+form.addEventListener(
+    "submit",
+    function (event) {
+
+        event.preventDefault();
+
+        window.location.href = buildUrl();
+
+    }
+);
+
+
+/*
+ * Restore current filters
+ */
+
+if (currentProvince) {
+
+    provinceSelect.value =
+        currentProvince;
+
+    loadCities(
+        currentProvince,
+        currentCity
+    );
+}
+
+</script>
+
+{% endblock content %}
+```

@@ -243,12 +243,21 @@
 
         <!-- Month Navigation Controls -->
         <div class="month-nav">
-            <a href="?m={{ date_info.prev_month }}" class="nav-btn" title="ماه قبل">&rarr;</a>
-            <div class="current-month-display">
-                {{ date_info.month_name }} {{ date_info.current_year }}
-            </div>
-            <a href="?m={{ date_info.next_month }}" class="nav-btn" title="ماه بعد">&larr;</a>
-        </div>
+    <!-- Previous Month Link -->
+    <a href="?m={{ date_info.prev_month }}&y={{ date_info.prev_month_year }}" class="nav-btn" title="ماه قبل">
+        &rarr;
+    </a>
+
+    <!-- Display Current Month and Year -->
+    <div class="current-month-display">
+        {{ date_info.month_name }} {{ date_info.current_year }}
+    </div>
+
+    <!-- Next Month Link -->
+    <a href="?m={{ date_info.next_month }}&y={{ date_info.next_month_year }}" class="nav-btn" title="ماه بعد">
+        &larr;
+    </a>
+</div>
     </div>
 
     <!-- Summary Statistics -->

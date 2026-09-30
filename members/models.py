@@ -5,8 +5,8 @@ from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 from accounts.models import Gender
-from gyms.models import Gym
 from gym_sessions.models import GymSession
+from gyms.models import Gym
 from validators.validators import (
     iranian_phone_number_validator,
     persian_input_validator,
@@ -33,6 +33,7 @@ class Member(models.Model):
         null=True,
         blank=True,
         validators=[iranian_phone_number_validator],
+        db_index=True,
     )
     status = models.PositiveSmallIntegerField(
         _("وضعیت"), choices=Status.choices, default=Status.ACTIVE.value

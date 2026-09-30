@@ -23,7 +23,14 @@ post_save.connect(create_membership_after_member_creation, Member)
 def set_end_date(sender, created, instance, *args, **kwargs):
     if created and instance.end_date is None:
         membership = instance
-        membership.end_date = membership.start_date + relativedelta(months=1)
+        if membership.start_date.month <= 11:
+            membership.end_date = membership.end_date = (
+                membership.start_date + relativedelta(months=1)
+            )
+        else:
+            membership.end_date = datetime(
+                membership.start_date.year + 1, month=1, day=membership.start_date.day
+            )
         membership.save()
 
 

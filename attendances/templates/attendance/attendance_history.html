@@ -1,20 +1,115 @@
 {% extends "main.html" %}
-
 {% load get_item %}
 
 {% block content %}
 
-<div class="SessionAttendance-page">
+<div class="attendance-page">
 
-    <!-- Header -->
-    <div class="SessionAttendance-header">
-        <div>
-            <div class="page-kicker">SESSION SessionAttendance</div>
-            <h1>SessionAttendance History</h1>
-            <p>{{ current_month_name }}</p>
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <header class="attendance-header">
+
+        <div class="header-main">
+
+            <div class="page-kicker">
+                SESSION ATTENDANCE
+            </div>
+
+            <h1>
+                Attendance History
+            </h1>
+
+            <p class="page-description">
+                Attendance history for {{ gym_session.name }}
+            </p>
+
         </div>
 
-        <div class="SessionAttendance-legend">
+
+        <!-- =================================================
+             MONTH / YEAR NAVIGATION
+             ================================================= -->
+
+        <div class="date-navigation">
+
+            <!-- Previous year -->
+            <a
+                href="?y={{ previous_year }}&m={{ current_month }}"
+                class="navigation-button"
+                title="Previous year"
+                aria-label="Previous year"
+            >
+                <span>«</span>
+            </a>
+
+
+            <!-- Previous month -->
+            <a
+                href="?y={{ previous_month_year }}&m={{ previous_month }}"
+                class="navigation-button"
+                title="Previous month"
+                aria-label="Previous month"
+            >
+                <span>‹</span>
+            </a>
+
+
+            <!-- Current date -->
+            <div class="current-date">
+
+                <span class="current-month">
+                    {{ current_month_name }}
+                </span>
+
+            </div>
+
+
+            <!-- Next month -->
+            <a
+                href="?y={{ next_month_year }}&m={{ next_month }}"
+                class="navigation-button"
+                title="Next month"
+                aria-label="Next month"
+            >
+                <span>›</span>
+            </a>
+
+
+            <!-- Next year -->
+            <a
+                href="?y={{ next_year }}&m={{ current_month }}"
+                class="navigation-button"
+                title="Next year"
+                aria-label="Next year"
+            >
+                <span>»</span>
+            </a>
+
+
+            <!-- Today -->
+            <a
+                href="?"
+                class="today-button"
+                title="Go to current month"
+            >
+                Today
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================================
+         LEGEND
+         ===================================================== -->
+
+    <div class="attendance-toolbar">
+
+        <div class="legend">
+
             <div class="legend-item">
                 <span class="legend-dot present"></span>
                 <span>Present</span>
@@ -26,36 +121,59 @@
             </div>
 
             <div class="legend-item">
-                <span class="legend-dot none"></span>
+                <span class="legend-dot not-recorded"></span>
                 <span>Not recorded</span>
             </div>
+
         </div>
+
+        <div class="keyboard-hint">
+            <kbd>←</kbd>
+            <kbd>→</kbd>
+            <span>Change month</span>
+        </div>
+
     </div>
 
 
-    <!-- Table Card -->
-    <div class="SessionAttendance-card">
+    <!-- =====================================================
+         TABLE CARD
+         ===================================================== -->
+
+    <div class="attendance-card">
 
         <div class="table-scroll">
 
-            <table class="SessionAttendance-table">
+            <table class="attendance-table">
+
+                <!-- =================================================
+                     TABLE HEADER
+                     ================================================= -->
 
                 <thead>
+
                     <tr>
 
                         <th class="member-column">
-                            <span>Member</span>
+                            Member
                         </th>
 
                         {% for day in month_days %}
+
                             <th class="day-column">
                                 {{ day }}
                             </th>
+
                         {% endfor %}
 
                     </tr>
+
                 </thead>
 
+
+                <!-- =================================================
+                     TABLE BODY
+                     ================================================= -->
 
                 <tbody>
 
@@ -63,55 +181,72 @@
 
                         <tr>
 
+                            <!-- Member -->
                             <td class="member-cell">
+
                                 <div class="member-info">
+
                                     <div class="member-avatar">
                                         {{ key.name|first|upper }}
                                     </div>
 
                                     <div class="member-details">
+
                                         <span class="member-name">
                                             {{ key.name }}
                                         </span>
+
                                     </div>
+
                                 </div>
+
                             </td>
 
 
+                            <!-- Attendance days -->
                             {% for day in month_days %}
 
                                 <td class="status-cell">
 
                                     {% if day in value %}
-                                    {% with SessionAttendance=value|get_attendance:day %}
-                                        <a href={% url "gyms:gym_sessions:session_attendance:update_attendance" gym_pk=gym.pk gym_slug=gym.slug session_pk=gym_session.pk session_slug=gym_session.slug pk=SessionAttendance.pk %}
-                                        {% if value|get_status:day == 1 %}
-                                            <span
-                                                class="SessionAttendance-status present"
-                                                title="Present"
-                                                aria-label="Present"
-                                            >
-                                                ✓
-                                            </span>
-                                                
-                                        {% elif value|get_status:day == 0 %}
 
-                                            <span
-                                                class="SessionAttendance-status absent"
-                                                title="Absent"
-                                                aria-label="Absent"
+                                        {% with attendance=value|get_attendance:day %}
+
+                                            <a
+                                                href="{% url 'gyms:gym_sessions:session_attendance:update_attendance' gym_pk=gym.pk gym_slug=gym.slug session_pk=gym_session.pk session_slug=gym_session.slug pk=attendance.pk %}"
+                                                class="attendance-link"
                                             >
-                                                ×
-                                            </span>
-                                        </a>
-                                        {% endif %}
-                                            
+
+                                                {% if value|get_status:day == 1 %}
+
+                                                    <span
+                                                        class="attendance-status present"
+                                                        title="Present"
+                                                        aria-label="Present"
+                                                    >
+                                                        ✓
+                                                    </span>
+
+                                                {% elif value|get_status:day == 0 %}
+
+                                                    <span
+                                                        class="attendance-status absent"
+                                                        title="Absent"
+                                                        aria-label="Absent"
+                                                    >
+                                                        ×
+                                                    </span>
+
+                                                {% endif %}
+
+                                            </a>
+
                                         {% endwith %}
 
                                     {% else %}
 
                                         <span
-                                            class="SessionAttendance-status not-recorded"
+                                            class="attendance-status not-recorded"
                                             title="Not recorded"
                                             aria-label="Not recorded"
                                         >
@@ -126,19 +261,34 @@
 
                         </tr>
 
+
                     {% empty %}
 
+                        <!-- =================================================
+                             EMPTY STATE
+                             ================================================= -->
+
                         <tr>
+
                             <td
                                 colspan="{{ month_days|length|add:1 }}"
                                 class="empty-state"
                             >
-                                <div class="empty-icon">👤</div>
-                                <strong>No members found</strong>
+
+                                <div class="empty-state-icon">
+                                    👤
+                                </div>
+
+                                <strong>
+                                    No members found
+                                </strong>
+
                                 <span>
                                     There are no members assigned to this session.
                                 </span>
+
                             </td>
+
                         </tr>
 
                     {% endfor %}
@@ -154,13 +304,17 @@
 </div>
 
 
+<!-- =========================================================
+     CSS
+     ========================================================= -->
+
 <style>
 
 /* =========================================================
    Page
    ========================================================= */
 
-.SessionAttendance-page {
+.attendance-page {
     width: 100%;
     padding: 24px;
     box-sizing: border-box;
@@ -171,40 +325,198 @@
    Header
    ========================================================= */
 
-.SessionAttendance-header {
+.attendance-header {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 24px;
 
+    gap: 24px;
     margin-bottom: 20px;
+}
+
+.header-main {
+    min-width: 0;
 }
 
 .page-kicker {
     margin-bottom: 6px;
 
+    color: #64748b;
+
     font-size: 0.7rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
 
-    color: #64748b;
+    letter-spacing: 0.12em;
 }
 
-.SessionAttendance-header h1 {
+.attendance-header h1 {
     margin: 0;
+
+    color: #0f172a;
 
     font-size: 1.65rem;
     line-height: 1.2;
     font-weight: 700;
-
-    color: #0f172a;
 }
 
-.SessionAttendance-header p {
+.page-description {
     margin: 6px 0 0;
 
-    font-size: 0.9rem;
     color: #64748b;
+
+    font-size: 0.85rem;
+}
+
+
+/* =========================================================
+   Date Navigation
+   ========================================================= */
+
+.date-navigation {
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 6px;
+
+    background: #ffffff;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.03),
+        0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+
+/* =========================================================
+   Navigation Buttons
+   ========================================================= */
+
+.navigation-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    box-sizing: border-box;
+
+    color: #475569;
+
+    background: #ffffff;
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    text-decoration: none;
+
+    font-size: 1.25rem;
+    font-weight: 500;
+
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease,
+        transform 0.12s ease;
+}
+
+.navigation-button:hover {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+
+    color: #0f172a;
+
+    transform: scale(1.04);
+}
+
+.navigation-button:active {
+    transform: scale(0.96);
+}
+
+
+/* =========================================================
+   Current Date
+   ========================================================= */
+
+.current-date {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 130px;
+    height: 34px;
+
+    padding: 0 10px;
+
+    box-sizing: border-box;
+}
+
+.current-month {
+    color: #1e293b;
+
+    font-size: 0.85rem;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   Today Button
+   ========================================================= */
+
+.today-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 34px;
+
+    padding: 0 12px;
+
+    margin-left: 4px;
+
+    box-sizing: border-box;
+
+    color: #475569;
+
+    background: #f8fafc;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+
+    text-decoration: none;
+
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.today-button:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+
+/* =========================================================
+   Toolbar
+   ========================================================= */
+
+.attendance-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    margin-bottom: 16px;
 }
 
 
@@ -212,33 +524,41 @@
    Legend
    ========================================================= */
 
-.SessionAttendance-legend {
+.legend {
     display: flex;
     align-items: center;
+
     gap: 18px;
 
     padding: 10px 14px;
 
     background: #ffffff;
+
     border: 1px solid #e2e8f0;
     border-radius: 10px;
 
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    box-shadow:
+        0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
 .legend-item {
     display: flex;
     align-items: center;
+
     gap: 7px;
 
-    font-size: 0.78rem;
     color: #475569;
+
+    font-size: 0.78rem;
+
     white-space: nowrap;
 }
 
 .legend-dot {
     width: 9px;
     height: 9px;
+
+    flex: 0 0 auto;
 
     border-radius: 50%;
 }
@@ -251,8 +571,49 @@
     background: #ef4444;
 }
 
-.legend-dot.none {
+.legend-dot.not-recorded {
     background: #cbd5e1;
+}
+
+
+/* =========================================================
+   Keyboard Hint
+   ========================================================= */
+
+.keyboard-hint {
+    display: flex;
+    align-items: center;
+
+    gap: 5px;
+
+    color: #94a3b8;
+
+    font-size: 0.7rem;
+}
+
+.keyboard-hint kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 22px;
+    height: 22px;
+
+    padding: 0 5px;
+
+    box-sizing: border-box;
+
+    color: #64748b;
+
+    background: #f8fafc;
+
+    border: 1px solid #e2e8f0;
+    border-bottom-width: 2px;
+
+    border-radius: 5px;
+
+    font-family: inherit;
+    font-size: 0.7rem;
 }
 
 
@@ -260,7 +621,7 @@
    Card
    ========================================================= */
 
-.SessionAttendance-card {
+.attendance-card {
     overflow: hidden;
 
     background: #ffffff;
@@ -275,24 +636,27 @@
 
 
 /* =========================================================
-   Table
+   Table Scroll
    ========================================================= */
 
 .table-scroll {
     width: 100%;
+
     overflow-x: auto;
     overflow-y: auto;
 
-    /*
-     * Keeps the table usable when there are many members.
-     */
-    max-height: calc(100vh - 220px);
+    max-height: calc(100vh - 260px);
 
     scrollbar-width: thin;
     scrollbar-color: #cbd5e1 transparent;
 }
 
-.SessionAttendance-table {
+
+/* =========================================================
+   Table
+   ========================================================= */
+
+.attendance-table {
     width: max-content;
     min-width: 100%;
 
@@ -304,14 +668,16 @@
 
 
 /* =========================================================
-   Header cells
+   Table Header
    ========================================================= */
 
-.SessionAttendance-table thead th {
+.attendance-table thead th {
     position: sticky;
     top: 0;
 
     height: 42px;
+
+    box-sizing: border-box;
 
     background: #f8fafc;
 
@@ -325,8 +691,14 @@
     z-index: 5;
 }
 
+
+/* =========================================================
+   Member Header
+   ========================================================= */
+
 .member-column {
     position: sticky !important;
+
     left: 0;
 
     width: 220px;
@@ -336,12 +708,17 @@
 
     text-align: left;
 
-    z-index: 10 !important;
-
     background: #f8fafc !important;
 
     border-right: 1px solid #e2e8f0;
+
+    z-index: 10 !important;
 }
+
+
+/* =========================================================
+   Day Header
+   ========================================================= */
 
 .day-column {
     width: 40px;
@@ -352,33 +729,36 @@
 
 
 /* =========================================================
-   Body cells
+   Body Cells
    ========================================================= */
 
-.SessionAttendance-table tbody td {
+.attendance-table tbody td {
     height: 48px;
+
+    box-sizing: border-box;
+
+    background: #ffffff;
 
     border-bottom: 1px solid #f1f5f9;
     border-right: 1px solid #f8fafc;
-
-    background: #ffffff;
 }
 
-.SessionAttendance-table tbody tr:last-child td {
+.attendance-table tbody tr:last-child td {
     border-bottom: none;
 }
 
-.SessionAttendance-table tbody tr:hover td {
+.attendance-table tbody tr:hover td {
     background: #f8fafc;
 }
 
 
 /* =========================================================
-   Member column
+   Member Cell
    ========================================================= */
 
 .member-cell {
     position: sticky;
+
     left: 0;
 
     width: 220px;
@@ -393,24 +773,30 @@
     z-index: 4;
 }
 
-.SessionAttendance-table tbody tr:hover .member-cell {
+.attendance-table tbody tr:hover .member-cell {
     background: #f8fafc !important;
 }
+
+
+/* =========================================================
+   Member Info
+   ========================================================= */
 
 .member-info {
     display: flex;
     align-items: center;
+
     gap: 10px;
 
     min-width: 0;
 }
 
 .member-avatar {
-    flex: 0 0 auto;
-
     display: flex;
     align-items: center;
     justify-content: center;
+
+    flex: 0 0 auto;
 
     width: 30px;
     height: 30px;
@@ -444,7 +830,7 @@
 
 
 /* =========================================================
-   SessionAttendance cells
+   Attendance Cell
    ========================================================= */
 
 .status-cell {
@@ -455,9 +841,24 @@
     vertical-align: middle;
 }
 
-.SessionAttendance-status {
+
+/* =========================================================
+   Attendance Link
+   ========================================================= */
+
+.attendance-link {
     display: inline-flex;
 
+    text-decoration: none;
+}
+
+
+/* =========================================================
+   Attendance Status
+   ========================================================= */
+
+.attendance-status {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
 
@@ -476,30 +877,36 @@
         box-shadow 0.12s ease;
 }
 
-.SessionAttendance-status:hover {
+.attendance-status:hover {
     transform: scale(1.08);
 }
 
 
-/* Present */
+/* =========================================================
+   Present
+   ========================================================= */
 
-.SessionAttendance-status.present {
+.attendance-status.present {
     background: #dcfce7;
     color: #15803d;
 }
 
 
-/* Absent */
+/* =========================================================
+   Absent
+   ========================================================= */
 
-.SessionAttendance-status.absent {
+.attendance-status.absent {
     background: #fee2e2;
     color: #dc2626;
 }
 
 
-/* Not recorded */
+/* =========================================================
+   Not Recorded
+   ========================================================= */
 
-.SessionAttendance-status.not-recorded {
+.attendance-status.not-recorded {
     background: #f8fafc;
     color: #cbd5e1;
 
@@ -508,7 +915,7 @@
 
 
 /* =========================================================
-   Empty state
+   Empty State
    ========================================================= */
 
 .empty-state {
@@ -519,19 +926,15 @@
     color: #64748b;
 }
 
-.empty-state > div,
-.empty-state > strong,
-.empty-state > span {
-    display: block;
-}
-
-.empty-icon {
+.empty-state-icon {
     margin-bottom: 10px;
 
     font-size: 2rem;
 }
 
 .empty-state strong {
+    display: block;
+
     margin-bottom: 4px;
 
     color: #334155;
@@ -540,6 +943,8 @@
 }
 
 .empty-state span {
+    display: block;
+
     font-size: 0.78rem;
 }
 
@@ -559,6 +964,7 @@
 
 .table-scroll::-webkit-scrollbar-thumb {
     background: #cbd5e1;
+
     border-radius: 999px;
 }
 
@@ -568,30 +974,86 @@
 
 
 /* =========================================================
+   Focus
+   ========================================================= */
+
+.navigation-button:focus-visible,
+.today-button:focus-visible,
+.attendance-link:focus-visible {
+    outline: 2px solid #94a3b8;
+    outline-offset: 2px;
+}
+
+
+/* =========================================================
    Responsive
    ========================================================= */
 
+@media (max-width: 900px) {
+
+    .attendance-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .date-navigation {
+        width: 100%;
+
+        justify-content: center;
+    }
+
+    .attendance-toolbar {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+}
+
+
 @media (max-width: 700px) {
 
-    .SessionAttendance-page {
+    .attendance-page {
         padding: 12px;
     }
 
-    .SessionAttendance-header {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 14px;
-    }
-
-    .SessionAttendance-header h1 {
+    .attendance-header h1 {
         font-size: 1.35rem;
     }
 
-    .SessionAttendance-legend {
+    .page-description {
+        font-size: 0.78rem;
+    }
+
+    .date-navigation {
         width: 100%;
+
+        box-sizing: border-box;
+    }
+
+    .current-date {
+        flex: 1;
+
+        min-width: 0;
+    }
+
+    .today-button {
+        padding: 0 9px;
+    }
+
+    .keyboard-hint {
+        display: none;
+    }
+
+    .legend {
+        width: 100%;
+
         box-sizing: border-box;
 
         justify-content: space-between;
+
+        gap: 8px;
     }
 
     .member-column,
@@ -602,6 +1064,171 @@
 
 }
 
+
+/* =========================================================
+   Very Small Screens
+   ========================================================= */
+
+@media (max-width: 450px) {
+
+    .date-navigation {
+        gap: 3px;
+
+        padding: 5px;
+    }
+
+    .navigation-button {
+        width: 31px;
+        height: 31px;
+    }
+
+    .current-date {
+        height: 31px;
+    }
+
+    .current-month {
+        font-size: 0.78rem;
+    }
+
+    .today-button {
+        height: 31px;
+
+        margin-left: 2px;
+
+        font-size: 0.7rem;
+    }
+
+    .legend {
+        padding: 9px 10px;
+    }
+
+    .legend-item {
+        font-size: 0.7rem;
+    }
+
+}
+
 </style>
 
+
+<!-- =========================================================
+     JAVASCRIPT
+     ========================================================= -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    /*
+     * ---------------------------------------------------------
+     * Month Navigation
+     * ---------------------------------------------------------
+     *
+     * The server already generates the correct URLs.
+     * JavaScript only handles keyboard navigation.
+     */
+
+    const previousMonthButton =
+        document.querySelector(
+            'a[href="?y={{ previous_month_year }}&m={{ previous_month }}"]'
+        );
+
+    const nextMonthButton =
+        document.querySelector(
+            'a[href="?y={{ next_month_year }}&m={{ next_month }}"]'
+        );
+
+
+    /*
+     * ---------------------------------------------------------
+     * Keyboard Shortcuts
+     * ---------------------------------------------------------
+     *
+     * Left Arrow  -> Previous month
+     * Right Arrow -> Next month
+     *
+     * Ignore the shortcut while the user is typing.
+     */
+
+    document.addEventListener("keydown", function (event) {
+
+        const activeElement = document.activeElement;
+
+        const isTyping =
+            activeElement &&
+            (
+                activeElement.tagName === "INPUT" ||
+                activeElement.tagName === "TEXTAREA" ||
+                activeElement.tagName === "SELECT" ||
+                activeElement.isContentEditable
+            );
+
+
+        if (isTyping) {
+            return;
+        }
+
+
+        if (event.key === "ArrowLeft") {
+
+            if (previousMonthButton) {
+
+                event.preventDefault();
+
+                previousMonthButton.click();
+
+            }
+
+        }
+
+
+        if (event.key === "ArrowRight") {
+
+            if (nextMonthButton) {
+
+                event.preventDefault();
+
+                nextMonthButton.click();
+
+            }
+
+        }
+
+    });
+
+
+    /*
+     * ---------------------------------------------------------
+     * Navigation Loading State
+     * ---------------------------------------------------------
+     *
+     * Prevent double clicking while the page is navigating.
+     */
+
+    const navigationButtons =
+        document.querySelectorAll(
+            ".navigation-button, .today-button"
+        );
+
+
+    navigationButtons.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            button.style.pointerEvents = "none";
+            button.style.opacity = "0.6";
+
+        });
+
+    });
+
+});
+
+</script>
+
 {% endblock content %}
+```
+
+این Template با همان URLهای `?y=...&m=...` کار می‌کند و برای تغییر ماه نیازی به AJAX یا endpoint جدید نداری. همچنین ساختار لینک ویرایش هر attendance را مطابق URL فعلی Template نگه داشته‌ام.
+
+**نکته:** دکمه‌های `«` و `»` سال را عوض می‌کنند ولی ماه فعلی را حفظ می‌کنند؛ `‹` و `›` فقط یک ماه جابه‌جا می‌شوند و در مرز فروردین/اسفند سال را هم خودکار تغییر می‌دهند.

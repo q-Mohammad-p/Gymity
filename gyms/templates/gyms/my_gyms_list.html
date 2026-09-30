@@ -1,0 +1,11 @@
+{% extends "main.html" %}
+{% block content %}
+
+    {% for gym in gyms %}
+    
+    <a href={{gym.get_absolute_url}}>{{gym.name}}</a>
+    <hr>
+    
+    {% endfor %}
+
+{% endblock content %}

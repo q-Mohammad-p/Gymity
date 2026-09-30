@@ -1,22 +1,40 @@
 from django.urls import include, path
 
-from . import views
-
 app_name = "gyms"
 
+from . import views
+
 urlpatterns = [
-    path("create/", views.CreateGym.as_view(), name="create-gym"),
+    path("", include("gyms.owners.urls")),
+    path("", include("gyms.customers.urls")),
     path(
-        "<int:pk>/<str:slug>/profile/", views.GymProfile.as_view(), name="gym-profile"
+        "<str:province>/city/<str:city>/sport/<str:sport_type>/",
+        views.GymsList.as_view(),
+        name="province-city-sport-list",
     ),
-    path("<int:pk>/<str:slug>/update/", views.UpdateGym.as_view(), name="update-gym"),
-    path("my-gyms/", views.OwnedGymsList.as_view(), name="owned-gyms-list"),
-    path("<int:pk>/<str:slug>/delete/", views.DeleteGym.as_view(), name="delete-gym"),
     path(
-        "<int:pk>/<str:slug>/",
-        views.GymManagement.as_view(),
-        name="gym-management",
+        "<str:province>/city/<str:city>/",
+        views.GymsList.as_view(),
+        name="province-city-list",
     ),
-    path("<int:gym_pk>/<str:gym_slug>/members/", include("members.urls")),
-    path("<int:gym_pk>/<str:gym_slug>/sessions/", include("gym_sessions.urls")),
+    path(
+        "<str:province>/sport/<str:sport_type>/",
+        views.GymsList.as_view(),
+        name="province-sport-list",
+    ),
+    path(
+        "<str:province>/",
+        views.GymsList.as_view(),
+        name="province-list",
+    ),
+    path(
+        "sport/<str:sport_type>/",
+        views.GymsList.as_view(),
+        name="sport-list",
+    ),
+    path(
+        "",
+        views.GymsList.as_view(),
+        name="all-list",
+    ),
 ]

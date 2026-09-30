@@ -9,12 +9,13 @@ from django.utils.translation import gettext_lazy as _
 from django.views import View
 from django.views.generic import FormView, TemplateView, UpdateView
 
+from attendances.forms import AttendanceForm
 from gym_sessions.models import GymSession
 from gyms.models import Gym
 from members.models import Member
-from attendances.forms import AttendanceForm
 
 from .models import Attendance
+from dateutil.relativedelta import relativedelta
 
 
 class GetSessionMixin(LoginRequiredMixin):
@@ -77,123 +78,140 @@ class AttendanceView(GetSessionMixin, FormView):
         return super().form_valid(form)
 
 
-# class AttendanceHistoryView(GetSessionMixin, TemplateView):
-#     template_name = "session_attendance/session_attendance_history.html"
-
-#     def get_jalali_month_info(self):
-#         jalali_today = jdatetime.datetime.now().date()
-#         jalali_first = jdatetime.date(jalali_today.year, jalali_today.month, 1)
-
-#         # Determine total days in the current Jalali month
-#         if jalali_today.month <= 6:
-#             days_in_month = 31
-#         elif jalali_today.month <= 11:
-#             days_in_month = 30
-#         else:
-#             days_in_month = 30 if jalali_first.isleap() else 29
-
-#         gregorian_start = jdatetime.date.togregorian(jalali_first)
-
-#         return jalali_first, gregorian_start, days_in_month
-
-#     def get_context_data(self, **kwargs):
-#         context = super().get_context_data(**kwargs)
-
-#         jalali_first, gregorian_start, days_in_month = self.get_jalali_month_info()
-
-#         # 1. Fetch members and prefetch their Attendance from start of the month.
-#         # to_attr="monthly_attendances" attaches a list of Attendance objects
-#         # to each member (e.g., member.monthly_attendances)
-#         members = Member.objects.filter(session=self.gym_session).prefetch_related(
-#             Prefetch(
-#                 "session_attendance",
-#                 queryset=Attendance.objects.filter(
-#                     date__gte=gregorian_start, session=self.gym_session
-#                 ),
-#                 to_attr="monthly_attendances",
-#             )
-#         )
-
-#         # 2. Build list of all days in current Jalali month with Gregorian equivalents
-#         month_days = []
-#         for day in range(1, days_in_month + 1):
-#             j_date = jdatetime.date(jalali_first.year, jalali_first.month, day)
-#             g_date = jdatetime.date.togregorian(j_date)
-#             month_days.append(
-#                 {
-#                     "day_number": day,
-#                     "gregorian_str": g_date.strftime("%Y-%m-%d"),
-#                 }
-#             )
-
-#         # 3. Attach a set of formatted Attendance dates to each member
-#         for member in members:
-#             # Here 'Attendance' (or 'att') is declared in the 'for ... in' loop.
-#             # It represents a single Attendance object from member.monthly_attendances.
-#             member.attended_dates_set = {
-#                 Attendance.date.strftime("%Y-%m-%d"): Attendance
-#                 for Attendance in member.monthly_attendances
-#             }
-
-#         context["members"] = members
-#         context["month_days"] = month_days
-#         context["current_month_name"] = jalali_first.strftime("%b %Y")
-#         return context
-
 
 class AttendanceHistoryView(GetSessionMixin, TemplateView):
     template_name = "attendance/attendance_history.html"
 
-    def get_jalali_month_info(self):
+    def get_date(self):
         jalali_today = jdatetime.datetime.now().date()
-        jalali_first = jdatetime.date(
-            jalali_today.year, jalali_today.month, 1, locale=jdatetime.FA_LOCALE
-        )
 
-        if jalali_today.month <= 6:
+        try:
+            month = int(self.request.GET.get("m"))
+            if month > 12 or month < 1:
+                month = jalali_today.month
+        except:
+            month = jalali_today.month
+
+        print(month)
+
+        try:
+            year = int(self.request.GET.get("y"))
+            if year < 1400 or year > 5000:
+                year = jalali_today.year
+        except:
+            year = jalali_today.year
+
+        jalali_first = jdatetime.date(year, month, 1, locale=jdatetime.FA_LOCALE)
+
+        if month <= 6:
             days_in_month = 31
-        elif jalali_today.month <= 11:
+        elif month <= 11:
             days_in_month = 30
         else:
             days_in_month = 30 if jalali_first.isleap() else 29
 
-        gregorian_start = jdatetime.date.togregorian(jalali_first)
+        jalali_last = jdatetime.date(
+            year, month, days_in_month, locale=jdatetime.FA_LOCALE
+        )
 
-        return jalali_first, gregorian_start, days_in_month
+        gregorian_start = jdatetime.date.togregorian(jalali_first)
+        gregorian_last = jdatetime.date.togregorian(jalali_last)
+
+
+        if month == 1:
+            previous_month = 12
+            previous_month_year = year - 1
+        else:
+            previous_month = month - 1
+            previous_month_year = year
+
+
+        if month == 12:
+            next_month = 1
+            next_month_year = year + 1
+        else:
+            next_month = month + 1
+            next_month_year = year
+
+        previous_year = year - 1
+
+
+        next_year = year + 1
+
+        return (
+            jalali_first,
+            gregorian_start,
+            gregorian_last,
+            days_in_month,
+            previous_month,
+            previous_month_year,
+            next_month,
+            next_month_year,
+            previous_year,
+            next_year,
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        jalali_first, gregorian_start, days_in_month = self.get_jalali_month_info()
+        (
+            jalali_first,
+            gregorian_start,
+            gregorian_last,
+            days_in_month,
+            previous_month,
+            previous_month_year,
+            next_month,
+            next_month_year,
+            previous_year,
+            next_year,
+        ) = self.get_date()
 
         members = Member.objects.filter(session=self.gym_session).prefetch_related(
             Prefetch(
-                "session_attendance",
-                queryset=Attendance.objects.filter(date__gte=gregorian_start),
+                "attendance",
+                queryset=Attendance.objects.filter(
+                    date__range=(gregorian_start, gregorian_last)
+                ),
                 to_attr="monthly_attendances",
             )
         )
 
-        month_days = [day for day in range(1, days_in_month + 1)]
+        month_days = range(1, days_in_month + 1)
 
         members = {
             member: {
-                jdatetime.date.fromgregorian(date=Attendance.date).day: Attendance
-                for Attendance in member.monthly_attendances
+                jdatetime.date.fromgregorian(date=attendance.date).day: attendance
+                for attendance in member.monthly_attendances
             }
             for member in members
         }
 
         context["members"] = members
         context["month_days"] = month_days
+
         context["current_month_name"] = jalali_first.strftime("%b %Y")
+
+        context["previous_month"] = previous_month
+        context["previous_month_year"] = previous_month_year
+
+        context["next_month"] = next_month
+        context["next_month_year"] = next_month_year
+
+        context["previous_year"] = previous_year
+        context["next_year"] = next_year
+
         context["gym"] = self.gym
         context["gym_session"] = self.gym_session
+
+        context["current_month"] = jalali_first.month
+        context["current_year"] = jalali_first.year
+
         return context
 
 
 class AttendanceUpdate(GetSessionMixin, UpdateView):
-    template_name = "attendance/session_attendance_update.html"
+    template_name = "attendance/attendance_update.html"
     model = Attendance
     fields = ["status"]
 
