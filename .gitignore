@@ -97,3 +97,10 @@ ENV/
 media/gym_avatar/*
 media/gym_cover/*
 media/profile_images/*
+
+
+
+
+# Celery
+celerybeat-schedule
+celerybeat-schedule-*

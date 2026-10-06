@@ -21,8 +21,8 @@ class Membership(models.Model):
         _("شهریه ماهانه (تومان)"), null=False, blank=False
     )
 
-    start_date = models.DateTimeField(_("تاریخ شروع دوره"), auto_now_add=True)
-    end_date = models.DateTimeField(_("تاریخ پایان دوره"), null=True, blank=True)
+    start_date = models.DateField(_("تاریخ شروع دوره"), auto_now_add=True)
+    end_date = models.DateField(_("تاریخ پایان دوره"), null=True, blank=True)
 
     due_date = models.DateField(
         _("تاریخ بدهی"), null=True, blank=False, auto_now_add=True

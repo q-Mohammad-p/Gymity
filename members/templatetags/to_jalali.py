@@ -10,7 +10,7 @@ def to_jalali_date(value):
     if value is None:
         return _("ثبت نشده")
 
-    jdate = jdatetime.date.fromgregorian(date=value.date(), locale=jdatetime.FA_LOCALE)
+    jdate = jdatetime.date.fromgregorian(date=value, locale=jdatetime.FA_LOCALE)
     return jdate.strftime(" %d %B %Y")
 
 

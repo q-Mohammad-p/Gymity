@@ -1,4 +1,5 @@
 import jdatetime
+from dateutil.relativedelta import relativedelta
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import OuterRef, Prefetch, Subquery
@@ -15,7 +16,6 @@ from gyms.models import Gym
 from members.models import Member
 
 from .models import Attendance
-from dateutil.relativedelta import relativedelta
 
 
 class GetSessionMixin(LoginRequiredMixin):

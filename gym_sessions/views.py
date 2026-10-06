@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import ValidationError
 from django.db.models import Count, Exists, F, OuterRef, Prefetch, Sum
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
@@ -14,8 +15,6 @@ from django.views.generic import (
     UpdateView,
     View,
 )
-
-from django.core.exceptions import ValidationError
 
 from gyms.models import Gym
 from members.models import Member

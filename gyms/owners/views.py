@@ -98,42 +98,8 @@ class CreateGym(LoginRequiredMixin, CreateView):
     def get_success_url(self):
         return self.object.get_absolute_url()
 
-    # def clean_address(self, form):
-    #     province = self.request.POST.get("province")
-    #     county = self.request.POST.get("county")
-    #     city = self.request.POST.get("city")
-
-    #     if province is None:
-    #         messages.error(self.request, ("استان نمی‌تواند خالی باشد."))
-    #         return self.render_to_response(self.get_context_data())
-    #     if province is None:
-    #         messages.error(self.request, ("بخش نمی‌تواند خالی باشد."))
-    #         return self.render_to_response(self.get_context_data())
-
-    #     if province is None:
-    #         messages.error(self.request, ("شهر نمی‌تواند خالی باشد."))
-    #         return self.render_to_response(self.get_context_data())
-
-    #     try:
-    #         form.instance.province = Province.objects.get(pk=province)
-    #     except Province.DoesNotExist:
-    #         messages.error(self.request, ("استان انتخاب شده معتبر نمی باشد."))
-    #         return self.render_to_response(self.get_context_data())
-
-    #     try:
-    #         form.instance.county = County.objects.get(pk=county)
-    #     except Province.DoesNotExist:
-    #         messages.error(self.request, ("بخش انتخاب شده معتبر نمی باشد."))
-    #         return self.render_to_response(self.get_context_data())
-
-    #     try:
-    #         form.instance.city = City.objects.get(pk=city)
-    #     except Province.DoesNotExist:
-    #         messages.error(self.request, ("شهر انتخاب شده معتبر نمی باشد."))
-    #         return self.render_to_response(self.get_context_data())
-
     def form_valid(self, form):
-        print(self.request.POST)
+
         form.instance.owner = self.request.user
         form.instance.latitude = self.request.POST.get("latitude")
         form.instance.longitude = self.request.POST.get("longitude")

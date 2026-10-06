@@ -1,10 +1,10 @@
+from dateutil.relativedelta import relativedelta
 from django.db.models.signals import post_save
 from django.utils.timezone import datetime
 
 from members.models import Member
 
 from .models import Membership
-from dateutil.relativedelta import relativedelta
 
 
 def create_membership_after_member_creation(sender, created, instance, *args, **kwargs):
@@ -23,14 +23,10 @@ post_save.connect(create_membership_after_member_creation, Member)
 def set_end_date(sender, created, instance, *args, **kwargs):
     if created and instance.end_date is None:
         membership = instance
-        if membership.start_date.month <= 11:
-            membership.end_date = membership.end_date = (
-                membership.start_date + relativedelta(months=1)
-            )
-        else:
-            membership.end_date = datetime(
-                membership.start_date.year + 1, month=1, day=membership.start_date.day
-            )
+
+        previous_day = membership.start_date - relativedelta(days=1)
+
+        membership.end_date = previous_day + relativedelta(months=1)
         membership.save()
 
 

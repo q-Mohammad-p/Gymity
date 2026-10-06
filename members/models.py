@@ -52,6 +52,10 @@ class Member(models.Model):
         related_name="members",
     )
 
+    auto_renew_memberships = models.BooleanField(
+        _("تمدید خودکار عضویت"), default=False, blank=False
+    )
+
     join_date = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
 
