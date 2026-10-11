@@ -1,3 +1,4 @@
+import jdatetime
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import (
@@ -7,33 +8,25 @@ from django.db.models import (
     F,
     OuterRef,
     Prefetch,
+    Q,
     Sum,
     When,
 )
 from django.shortcuts import get_object_or_404
-from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
     CreateView,
     DeleteView,
     DetailView,
-    ListView,
     UpdateView,
 )
 
-from gym_sessions.models import GymSession
+from attendances.models import Attendance
 from gyms.models import Gym
 from memberships.models import Membership, Status
-from attendances.models import Attendance
 
 from .forms import MemberCreationForm, MemberUpdateForm
 from .models import Member
-
-
-import jdatetime
-from django.utils import timezone
-
-from django.core.exceptions import ValidationError
 
 
 class GetGymMixin(LoginRequiredMixin):
@@ -143,7 +136,8 @@ class MemberDetails(LoginRequiredMixin, DetailView):
 
         return (
             Member.objects.filter(
-                gym__owner=self.request.user,
+                Q(gym__owner=self.request.user)
+                | Q(phone_number=self.request.user.phone_number),
                 gym__slug=self.kwargs["gym_slug"],
                 slug=self.kwargs["member_slug"],
             )
@@ -175,9 +169,7 @@ class MemberDetails(LoginRequiredMixin, DetailView):
         return context
 
 
-
-
-class MemberAttendanceDetails(GetGymMixin, DetailView):
+class MemberAttendanceDetails(LoginRequiredMixin, DetailView):
     model = Member
     template_name = "members/attendance_details.html"
     context_object_name = "member"
@@ -260,7 +252,7 @@ class MemberAttendanceDetails(GetGymMixin, DetailView):
         date_info = self.get_date_info()
 
         return get_object_or_404(
-            Member.objects.filter(gym=self.gym).prefetch_related(
+            Member.objects.prefetch_related(
                 Prefetch(
                     "attendance",
                     queryset=Attendance.objects.filter(
@@ -272,6 +264,8 @@ class MemberAttendanceDetails(GetGymMixin, DetailView):
                     to_attr="month_attendances",
                 )
             ),
+            Q(gym__owner=self.request.user)
+            | Q(phone_number=self.request.user.phone_number),
             pk=self.kwargs["pk"],
             slug=self.kwargs["member_slug"],
         )

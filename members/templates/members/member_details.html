@@ -9,8 +9,11 @@
      تاریخ عضویت : {{member.join_date|to_jalali_date}}<hr>
     وضعیت : {{ member.get_status_display }}<hr>
     جنسیت : {{member.get_gender_display}}
+    {% if request.user.role != 4 %}
     <button><a href={%url "gyms:members:delete-member" gym_pk=member.gym.pk gym_slug=member.gym.slug member_slug=member.slug pk=member.id%}>حذف</a></button>
     <button><a href={%url "gyms:members:update-member" gym_slug=member.gym.slug gym_pk=member.gym.pk member_slug=member.slug pk=member.id%}>ویرایش</a></button>
+    <button><a href={%url "gyms:members:memberships:create_membership" gym_slug=member.gym.slug gym_pk=member.gym.pk member_slug=member.slug member_pk=member.id%}>افزودن عضویت</a></button>
+    {% endif %}
     <button><a href={%url "gyms:members:attendance_details" gym_slug=member.gym.slug gym_pk=member.gym.pk member_slug=member.slug pk=member.id%}>تاریخچه حضور و غیاب</a></button>
     <h2>سوابق عضویت : </h2>
     {% for membership in memberships %}

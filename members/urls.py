@@ -29,7 +29,7 @@ urlpatterns = [
         name="attendance_details",
     ),
     path(
-        "<int:member_pk>/<str:member_slug>/membership/<int:pk>/",
+        "<int:member_pk>/<str:member_slug>/membership/",
         include("memberships.urls"),
     ),
 ]

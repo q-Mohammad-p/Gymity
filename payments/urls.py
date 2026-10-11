@@ -3,4 +3,4 @@ from . import views
 
 app_name = "payments"
 
-urlpatterns = [path("", views.CreatePayment.as_view(), name="add-payment")]
+urlpatterns = [path("<int:pk>/", views.CreatePayment.as_view(), name="add-payment")]

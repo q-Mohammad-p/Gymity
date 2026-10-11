@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count, Exists, F, OuterRef, Prefetch, Sum
 from django.http import HttpResponseForbidden
+from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
@@ -76,6 +77,12 @@ class GymProfile(DetailView):
         context = super().get_context_data(**kwargs)
         context["Gender"] = Gender(self.object.gender).label
         context["NESHAN_MAP_API_KEY"] = settings.NESHAN_MAP_API_KEY
+        if self.request.user.role == Role.CUSTOMER.value:
+            context["member"] = get_object_or_404(
+                Member,
+                phone_number=self.request.user.phone_number,
+                gym__slug=self.kwargs["slug"],
+            )
         return context
 
 

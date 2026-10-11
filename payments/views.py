@@ -38,7 +38,30 @@ class CreatePayment(LoginRequiredMixin, CreateView):
         return self.membership.get_absolute_url()
 
     def form_valid(self, form):
+        # from django.utils import timezone
+
+        # print(timezone.datetime.now())
+        from django.utils import timezone
+
+        print(timezone.datetime.now())
+        print(timezone.now())
+        print(timezone.localtime())
         form.instance.membership = self.membership
+        amount = form.cleaned_data["amount"]
+        if amount > self.membership.fee_amount - self.membership.total_payment:
+            messages.error(self.request, _("مبلغ وارد شده نا معتبر است."))
+            return self.form_invalid(form)
+
         response = super().form_valid(form)
         messages.success(self.request, _("پرداخت باموفقیت ثبت شد."))
         return response
+
+    def form_invalid(self, form):
+        response = super().form_invalid(form)
+        return response
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["membership"] = self.membership
+        context["payments"] = self.membership.payments.order_by("-paid_at").all()
+        return context
