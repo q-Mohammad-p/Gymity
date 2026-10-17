@@ -65,25 +65,7 @@ class OwnedGymsList(LoginRequiredMixin, ListView):
         return Gym.objects.filter(owner=self.request.user)
 
 
-class GymProfile(DetailView):
-    model = Gym
-    template_name = "gyms/gym_profile.html"
-    context_object_name = "gym"
 
-    def get_queryset(self):
-        return super().get_queryset().select_related("owner")
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["Gender"] = Gender(self.object.gender).label
-        context["NESHAN_MAP_API_KEY"] = settings.NESHAN_MAP_API_KEY
-        if self.request.user.role == Role.CUSTOMER.value:
-            context["member"] = get_object_or_404(
-                Member,
-                phone_number=self.request.user.phone_number,
-                gym__slug=self.kwargs["slug"],
-            )
-        return context
 
 
 class CreateGym(LoginRequiredMixin, CreateView):

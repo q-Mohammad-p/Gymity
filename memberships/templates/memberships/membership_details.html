@@ -23,7 +23,16 @@
     {% endif %}
     {% endif %}
     {% for payment in payments %}
-        {{payment.amount}} تومان, {{payment.paid_at|to_jalali_datetime}}<hr>
-    {% endfor %}
+        {{payment.amount}} تومان, {{payment.paid_at|to_jalali_datetime}}
+        {% if request.user.role == 1 %}
+        <a href="{% url "gyms:members:memberships:payments:update_payment" gym_pk=membership.member.gym.pk gym_slug=membership.member.gym.slug member_pk=membership.member.pk member_slug=membership.member.slug membership_pk=membership.pk pk=payment.pk %}">
+            <button>ویرایش</button>
+        </a>
+
+        <a href="{% url "gyms:members:memberships:payments:delete_payment" gym_pk=membership.member.gym.pk gym_slug=membership.member.gym.slug member_pk=membership.member.pk member_slug=membership.member.slug membership_pk=membership.pk pk=payment.pk %}">
+            <button>حذف</button>
+        </a>
+        {% endif %}<hr>
+    {% endfor %} 
     <button><a href={{ membership.member.get_absolute_url}}>بازگشت</button></a>
 {% endblock content %}

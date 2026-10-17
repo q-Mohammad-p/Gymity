@@ -10,6 +10,11 @@ urlpatterns = [
     path("<int:gym_pk>/<str:gym_slug>/members/", include("members.urls")),
     path("<int:gym_pk>/<str:gym_slug>/sessions/", include("gym_sessions.urls")),
     path(
+        "<int:pk>/<str:slug>/profile/",
+        views.GymProfile.as_view(),
+        name="gym-profile",
+    ),
+    path(
         "<str:province>/city/<str:city>/sport/<str:sport_type>/",
         views.GymsList.as_view(),
         name="province-city-sport-list",

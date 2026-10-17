@@ -1,9 +1,12 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from django.views.generic import ListView
+from django.views.generic import DetailView, ListView
 
-from .models import City, Gym, Province, SportType
+from accounts.models import Role
+from members.models import Member
+from website import settings
+
+from .models import City, Gender, Gym, Province, SportType
 from .owners.views import get_location
 
 
@@ -45,4 +48,27 @@ class GymsList(ListView):
         context = super().get_context_data(**kwargs)
         context["sport_types"] = SportType.objects.all()
         context["locations"] = get_location()
+        return context
+
+
+class GymProfile(DetailView):
+    model = Gym
+    template_name = "gyms/gym_profile.html"
+    context_object_name = "gym"
+
+    def get_queryset(self):
+        return super().get_queryset().select_related("owner")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["Gender"] = Gender(self.object.gender).label
+        context["NESHAN_MAP_API_KEY"] = settings.NESHAN_MAP_API_KEY
+        if self.request.user.role == Role.CUSTOMER.value:
+            try:
+                context["member"] = Member.objects.get(
+                    phone_number=self.request.user.phone_number,
+                    gym__slug=self.kwargs["slug"],
+                )
+            except Member.DoesNotExist:
+                context["member"] = None
         return context

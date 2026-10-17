@@ -6,11 +6,7 @@ from . import views
 
 urlpatterns = [
     path("create/", views.CreateGym.as_view(), name="create-gym"),
-    path(
-        "owned/<int:pk>/<str:slug>/profile/",
-        views.GymProfile.as_view(),
-        name="gym-profile",
-    ),
+    
     path(
         "owned/<int:pk>/<str:slug>/update/",
         views.UpdateGym.as_view(),
@@ -23,5 +19,4 @@ urlpatterns = [
         views.GymManagement.as_view(),
         name="gym-management",
     ),
-
 ]

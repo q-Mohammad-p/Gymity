@@ -6,11 +6,11 @@ app_name = "memberships"
 
 urlpatterns = [
     path(
-        "<int:pk>/",
+        "<int:pk>/details/",
         views.MembershipDetails.as_view(),
         name="membership_details",
     ),
-    path("add-payment/", include("payments.urls")),
+    path("", include("payments.urls")),
     path(
         "<int:pk>/update-status/",
         views.EditMembershipStatus.as_view(),

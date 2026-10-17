@@ -33,7 +33,7 @@
         <button><a href={%url "gyms:delete-gym" slug=gym.slug pk=gym.id %}>حذف باشگاه</a></button>
     {% endif %}
 
-        {% if request.user.role == 4 %}
+        {% if member and request.user.role == 4 %}
         <button><a href={%url "gyms:members:member-details" gym_slug=gym.slug gym_pk=gym.id member_slug=member.slug pk=member.pk %}>وضعیت من در این باشگاه</a></button>
         {% endif %}
 

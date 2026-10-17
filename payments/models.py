@@ -10,6 +10,8 @@ class Payment(models.Model):
 
     paid_at = models.DateTimeField(_("تاریخ پرداخت"), auto_now_add=True)
 
+    updated = models.DateTimeField(_("تاریخ ویرایش"), auto_now=True)
+
     amount = models.PositiveIntegerField(_("مبلغ (تومان)"), null=False, blank=False)
 
     description = models.TextField(_("توضیحات"), null=True, blank=True)
