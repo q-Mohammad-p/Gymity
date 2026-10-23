@@ -1,0 +1,1479 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>داشبورد مدیریت | Gymity</title>
+
+    <!-- Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #635bff;
+            --primary-light: #eeedff;
+            --secondary: #0ea5e9;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+
+            --bg: #f6f7fb;
+            --surface: #ffffff;
+            --text: #20243a;
+            --muted: #8a90a5;
+            --border: #edf0f5;
+
+            --radius: 18px;
+            --shadow: 0 4px 24px rgba(30, 41, 59, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Vazirmatn", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        button,
+        input {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .dashboard {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        /* Header */
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header-title h1 {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .header-title p {
+            color: var(--muted);
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .date-badge {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 10px 15px;
+            border-radius: 12px;
+            color: #626982;
+            font-size: 12px;
+        }
+
+        .date-badge i {
+            color: var(--primary);
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 7px 12px;
+        }
+
+        .profile-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .profile-info strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .profile-info span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        /* Welcome banner */
+
+        .welcome-banner {
+            background: linear-gradient(110deg, #5148e5, #8179ff);
+            color: white;
+            padding: 25px 28px;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .welcome-banner::before,
+        .welcome-banner::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .welcome-banner::before {
+            width: 230px;
+            height: 230px;
+            left: 100px;
+            top: -150px;
+        }
+
+        .welcome-banner::after {
+            width: 300px;
+            height: 300px;
+            left: -100px;
+            bottom: -230px;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-content h2 {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .welcome-content p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+        }
+
+        .welcome-icon {
+            width: 68px;
+            height: 68px;
+            border-radius: 20px;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, 0.15);
+            font-size: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Section heading */
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+
+        .section-heading h2 {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .section-heading .heading-icon {
+            color: var(--primary);
+            margin-left: 7px;
+        }
+
+        /* Statistics cards */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            min-width: 0;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(30, 41, 59, 0.07);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+        }
+
+        .icon-purple {
+            color: var(--primary);
+            background: #eeedff;
+        }
+
+        .icon-blue {
+            color: #0ea5e9;
+            background: #e0f5ff;
+        }
+
+        .icon-green {
+            color: #059669;
+            background: #dcfce7;
+        }
+
+        .icon-orange {
+            color: #d97706;
+            background: #fef3c7;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 30px;
+            font-weight: 800;
+            line-height: 1.4;
+            direction: ltr;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-description {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .stat-description i {
+            margin-left: 4px;
+        }
+
+        .positive {
+            color: var(--success);
+        }
+
+        .neutral {
+            color: var(--muted);
+        }
+
+        /* Charts */
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 23px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+
+        .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .chart-title h3 {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .chart-title p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .chart-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 9px;
+            background: #f3f2ff;
+            color: var(--primary);
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        .chart-container.large {
+            height: 320px;
+        }
+
+        /* User roles */
+
+        .roles-grid {
+            display: grid;
+            grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.2fr);
+            align-items: center;
+            gap: 25px;
+        }
+
+        .roles-chart-container {
+            position: relative;
+            height: 230px;
+        }
+
+        .roles-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .role-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .role-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .role-label {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: #626982;
+            font-size: 12px;
+        }
+
+        .role-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .role-value {
+            font-size: 13px;
+            font-weight: 800;
+            direction: ltr;
+        }
+
+        /* Summary */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            padding: 22px;
+            border-radius: var(--radius);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .summary-title {
+            font-weight: 800;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .summary-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .summary-label {
+            color: #626982;
+            font-size: 12px;
+        }
+
+        .summary-number {
+            font-size: 14px;
+            font-weight: 800;
+            direction: ltr;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px;
+            padding: 10px 0 0;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 1100px) {
+            .dashboard {
+                padding: 22px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .roles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .roles-chart-container {
+                max-width: 280px;
+                width: 100%;
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .dashboard {
+                padding: 15px;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .header-actions {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .charts-grid,
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-card.full-width {
+                grid-column: auto;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            .chart-container.large {
+                height: 280px;
+            }
+
+            .welcome-banner {
+                padding: 22px;
+            }
+
+            .welcome-content h2 {
+                font-size: 17px;
+            }
+
+            .welcome-icon {
+                width: 52px;
+                height: 52px;
+                font-size: 22px;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .stat-value {
+                font-size: 25px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 13px;
+            }
+
+            .stat-icon {
+                width: 38px;
+                height: 38px;
+                border-radius: 11px;
+            }
+
+            .stat-value {
+                font-size: 22px;
+            }
+
+            .stat-label {
+                font-size: 11px;
+            }
+
+            .date-badge {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Header -->
+    <header class="header">
+
+        <div class="header-title">
+            <h1>داشبورد مدیریت</h1>
+            <p>نمای کلی وضعیت و عملکرد پلتفرم Gymity</p>
+        </div>
+
+        <div class="header-actions">
+
+            <div class="date-badge">
+                <i class="fa-regular fa-calendar"></i>
+                <span id="current-date">در حال بارگذاری تاریخ...</span>
+            </div>
+
+            <div class="admin-profile">
+                <div class="profile-avatar">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+
+                <div class="profile-info">
+                    <strong>مدیر سیستم</strong>
+                    <span>پنل مدیریت</span>
+                </div>
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- Welcome Banner -->
+    <section class="welcome-banner">
+
+        <div class="welcome-content">
+            <h2>به پنل مدیریت Gymity خوش آمدید</h2>
+            <p>
+                در این بخش می‌توانید وضعیت کاربران، رشد پلتفرم و آمار باشگاه‌ها را بررسی کنید.
+            </p>
+        </div>
+
+        <div class="welcome-icon">
+            <i class="fa-solid fa-chart-line"></i>
+        </div>
+
+    </section>
+
+
+    <!-- Statistics -->
+    <section>
+
+        <div class="section-heading">
+            <div>
+                <h2>
+                    <i class="fa-solid fa-chart-simple heading-icon"></i>
+                    آمار کلی سیستم
+                </h2>
+                <p>خلاصه‌ای از وضعیت فعلی پلتفرم</p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+
+            <!-- Total Users -->
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">کل کاربران</span>
+                    <div class="stat-icon icon-purple">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+
+                <div class="stat-value">
+                    {{ user_details.gym_owners_count|add:user_details.customers_count|add:user_details.admin_count|add:user_details.super_admin_count|default:0 }}
+                </div>
+
+                <div class="stat-description">
+                    مجموع تمام حساب‌های کاربری
+                </div>
+            </div>
+
+            <!-- Total Gyms -->
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">کل باشگاه‌ها</span>
+                    <div class="stat-icon icon-blue">
+                        <i class="fa-solid fa-dumbbell"></i>
+                    </div>
+                </div>
+
+                <div class="stat-value">
+                    {{ gyms_count|default:0 }}
+                </div>
+
+                <div class="stat-description">
+                    مجموع باشگاه‌های ثبت‌شده
+                </div>
+            </div>
+
+            <!-- Customers -->
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">مشتریان</span>
+                    <div class="stat-icon icon-green">
+                        <i class="fa-solid fa-user-group"></i>
+                    </div>
+                </div>
+
+                <div class="stat-value">
+                    {{ user_details.customers_count|default:0 }}
+                </div>
+
+                <div class="stat-description">
+                    <i class="fa-solid fa-circle-check positive"></i>
+                    کاربران با نقش مشتری
+                </div>
+            </div>
+
+            <!-- Gym Owners -->
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span class="stat-label">صاحبان باشگاه</span>
+                    <div class="stat-icon icon-orange">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+                </div>
+
+                <div class="stat-value">
+                    {{ user_details.gym_owners_count|default:0 }}
+                </div>
+
+                <div class="stat-description">
+                    کاربران با نقش صاحب باشگاه
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Main Charts -->
+    <section>
+
+        <div class="section-heading">
+            <div>
+                <h2>
+                    <i class="fa-solid fa-chart-area heading-icon"></i>
+                    تحلیل رشد
+                </h2>
+                <p>آمار ثبت‌نام در ۳۰ روز گذشته</p>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+
+            <!-- User Growth Chart -->
+            <div class="chart-card">
+
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <h3>روند ثبت‌نام کاربران</h3>
+                        <p>تعداد کاربران جدید به تفکیک نقش</p>
+                    </div>
+
+                    <span class="chart-badge">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        ۳۰ روز اخیر
+                    </span>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="usersChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <!-- Gym Growth Chart -->
+            <div class="chart-card">
+
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <h3>روند ثبت باشگاه‌ها</h3>
+                        <p>تعداد باشگاه‌های جدید در هر روز</p>
+                    </div>
+
+                    <span class="chart-badge">
+                        <i class="fa-solid fa-dumbbell"></i>
+                        ۳۰ روز اخیر
+                    </span>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="gymsChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <!-- Comparison Chart -->
+            <div class="chart-card full-width">
+
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <h3>مقایسه رشد کاربران و باشگاه‌ها</h3>
+                        <p>مقایسه تعداد ثبت‌نام‌ها در بازه زمانی انتخاب‌شده</p>
+                    </div>
+
+                    <span class="chart-badge">
+                        <i class="fa-solid fa-chart-column"></i>
+                        مقایسه روزانه
+                    </span>
+                </div>
+
+                <div class="chart-container large">
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- User Roles -->
+    <section>
+
+        <div class="section-heading">
+            <div>
+                <h2>
+                    <i class="fa-solid fa-users-gear heading-icon"></i>
+                    ترکیب کاربران
+                </h2>
+                <p>توزیع حساب‌های کاربری بر اساس نقش</p>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+
+            <div class="chart-card">
+
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <h3>توزیع نقش‌های کاربری</h3>
+                        <p>سهم هر نقش از کل کاربران</p>
+                    </div>
+                </div>
+
+                <div class="roles-grid">
+
+                    <div class="roles-chart-container">
+                        <canvas id="rolesChart"></canvas>
+                    </div>
+
+                    <div class="roles-legend">
+
+                        <div class="role-item">
+                            <div class="role-label">
+                                <span class="role-dot" style="background:#635bff"></span>
+                                <span>صاحبان باشگاه</span>
+                            </div>
+
+                            <span class="role-value">
+                                {{ user_details.gym_owners_count|default:0 }}
+                            </span>
+                        </div>
+
+                        <div class="role-item">
+                            <div class="role-label">
+                                <span class="role-dot" style="background:#0ea5e9"></span>
+                                <span>مشتریان</span>
+                            </div>
+
+                            <span class="role-value">
+                                {{ user_details.customers_count|default:0 }}
+                            </span>
+                        </div>
+
+                        <div class="role-item">
+                            <div class="role-label">
+                                <span class="role-dot" style="background:#10b981"></span>
+                                <span>مدیران</span>
+                            </div>
+
+                            <span class="role-value">
+                                {{ user_details.admin_count|default:0 }}
+                            </span>
+                        </div>
+
+                        <div class="role-item">
+                            <div class="role-label">
+                                <span class="role-dot" style="background:#f59e0b"></span>
+                                <span>مدیران ارشد</span>
+                            </div>
+
+                            <span class="role-value">
+                                {{ user_details.super_admin_count|default:0 }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- User Summary -->
+            <div class="summary-card">
+
+                <h3 class="summary-title">
+                    <i class="fa-solid fa-chart-pie heading-icon"></i>
+                    خلاصه کاربران
+                </h3>
+
+                <div class="summary-row">
+                    <span class="summary-label">کل کاربران</span>
+                    <span class="summary-number">
+                        {{ user_details.gym_owners_count|add:user_details.customers_count|add:user_details.admin_count|add:user_details.super_admin_count|default:0 }}
+                    </span>
+                </div>
+
+                <div class="summary-row">
+                    <span class="summary-label">صاحبان باشگاه</span>
+                    <span class="summary-number">
+                        {{ user_details.gym_owners_count|default:0 }}
+                    </span>
+                </div>
+
+                <div class="summary-row">
+                    <span class="summary-label">مشتریان</span>
+                    <span class="summary-number">
+                        {{ user_details.customers_count|default:0 }}
+                    </span>
+                </div>
+
+                <div class="summary-row">
+                    <span class="summary-label">مدیران</span>
+                    <span class="summary-number">
+                        {{ user_details.admin_count|default:0 }}
+                    </span>
+                </div>
+
+                <div class="summary-row">
+                    <span class="summary-label">مدیران ارشد</span>
+                    <span class="summary-number">
+                        {{ user_details.super_admin_count|default:0 }}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <footer class="footer">
+        Gymity Admin Dashboard
+        <span>·</span>
+        پنل مدیریت پلتفرم
+    </footer>
+
+</div>
+
+
+<script>
+    // --------------------------------------------------
+    // Django data
+    // --------------------------------------------------
+
+    const userRows = [
+        {% for row in past_30_days_new_users %}
+        {
+            date: "{{ row.created__date|date:'Y-m-d' }}",
+            gymOwners: {{ row.gym_owners_count|default:0 }},
+            customers: {{ row.customers_count|default:0 }},
+            admins: {{ row.admins_count|default:0 }},
+            superAdmins: {{ row.super_admins_count|default:0 }}
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const gymRows = [
+        {% for row in past_30_days_new_gyms %}
+        {
+            date: "{{ row.created__date|date:'Y-m-d' }}",
+            total: {{ row.gyms_count|default:0 }}
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const roleValues = [
+        {{ user_details.gym_owners_count|default:0 }},
+        {{ user_details.customers_count|default:0 }},
+        {{ user_details.admin_count|default:0 }},
+        {{ user_details.super_admin_count|default:0 }}
+    ];
+
+
+    // --------------------------------------------------
+    // Persian date labels
+    // --------------------------------------------------
+
+    const persianDateFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+        day: "numeric",
+        month: "short"
+    });
+
+    const fullPersianDateFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+
+    function formatDate(dateString) {
+        const [year, month, day] = dateString.split("-").map(Number);
+
+        // Use UTC to avoid date shifting due to browser timezone.
+        const date = new Date(Date.UTC(year, month - 1, day, 12));
+
+        return persianDateFormatter.format(date);
+    }
+
+    document.getElementById("current-date").textContent =
+        fullPersianDateFormatter.format(new Date());
+
+
+    // --------------------------------------------------
+    // Build a continuous 30-day timeline.
+    // Missing dates will be filled with zero.
+    // --------------------------------------------------
+
+    function getLast30Days() {
+        const result = [];
+        const now = new Date();
+
+        const today = new Date(Date.UTC(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate(),
+            12
+        ));
+
+        for (let i = 29; i >= 0; i--) {
+            const date = new Date(today);
+            date.setUTCDate(date.getUTCDate() - i);
+
+            const year = date.getUTCFullYear();
+            const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+            const day = String(date.getUTCDate()).padStart(2, "0");
+
+            result.push({
+                key: `${year}-${month}-${day}`,
+                label: persianDateFormatter.format(date)
+            });
+        }
+
+        return result;
+    }
+
+    const timeline = getLast30Days();
+    const dateLabels = timeline.map(item => item.label);
+
+    const usersByDate = new Map(
+        userRows.map(row => [row.date, row])
+    );
+
+    const gymsByDate = new Map(
+        gymRows.map(row => [row.date, row])
+    );
+
+    const userData = {
+        gymOwners: timeline.map(
+            item => usersByDate.get(item.key)?.gymOwners ?? 0
+        ),
+        customers: timeline.map(
+            item => usersByDate.get(item.key)?.customers ?? 0
+        ),
+        admins: timeline.map(
+            item => usersByDate.get(item.key)?.admins ?? 0
+        ),
+        superAdmins: timeline.map(
+            item => usersByDate.get(item.key)?.superAdmins ?? 0
+        )
+    };
+
+    const gymData = timeline.map(
+        item => gymsByDate.get(item.key)?.total ?? 0
+    );
+
+
+    // --------------------------------------------------
+    // Chart.js global configuration
+    // --------------------------------------------------
+
+    Chart.defaults.font.family = "Vazirmatn, sans-serif";
+    Chart.defaults.font.size = 11;
+    Chart.defaults.color = "#8a90a5";
+
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.boxWidth = 8;
+    Chart.defaults.plugins.legend.labels.padding = 18;
+
+    const gridColor = "rgba(138, 144, 165, 0.12)";
+
+    const commonScales = {
+        x: {
+            grid: {
+                display: false
+            },
+            border: {
+                display: false
+            },
+            ticks: {
+                maxTicksLimit: 8,
+                maxRotation: 0,
+                minRotation: 0
+            }
+        },
+
+        y: {
+            beginAtZero: true,
+            grid: {
+                color: gridColor,
+                drawTicks: false
+            },
+            border: {
+                display: false,
+                dash: [4, 4]
+            },
+            ticks: {
+                precision: 0,
+                padding: 10
+            }
+        }
+    };
+
+    const commonTooltip = {
+        backgroundColor: "#20243a",
+        titleFont: {
+            family: "Vazirmatn",
+            size: 12
+        },
+        bodyFont: {
+            family: "Vazirmatn",
+            size: 11
+        },
+        padding: 12,
+        cornerRadius: 10,
+        displayColors: true,
+        rtl: true,
+        textDirection: "rtl"
+    };
+
+
+    // --------------------------------------------------
+    // 1. User registration chart
+    // --------------------------------------------------
+
+    new Chart(document.getElementById("usersChart"), {
+        type: "line",
+
+        data: {
+            labels: dateLabels,
+
+            datasets: [
+                {
+                    label: "صاحبان باشگاه",
+                    data: userData.gymOwners,
+                    borderColor: "#635bff",
+                    backgroundColor: "rgba(99, 91, 255, 0.08)",
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 5
+                },
+                {
+                    label: "مشتریان",
+                    data: userData.customers,
+                    borderColor: "#0ea5e9",
+                    backgroundColor: "rgba(14, 165, 233, 0.05)",
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 5
+                },
+                {
+                    label: "مدیران",
+                    data: userData.admins,
+                    borderColor: "#10b981",
+                    backgroundColor: "transparent",
+                    fill: false,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 5
+                },
+                {
+                    label: "مدیران ارشد",
+                    data: userData.superAdmins,
+                    borderColor: "#f59e0b",
+                    backgroundColor: "transparent",
+                    fill: false,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 5
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    rtl: true,
+                    labels: {
+                        usePointStyle: true
+                    }
+                },
+
+                tooltip: commonTooltip
+            },
+
+            scales: commonScales
+        }
+    });
+
+
+    // --------------------------------------------------
+    // 2. Gym registrations chart
+    // --------------------------------------------------
+
+    new Chart(document.getElementById("gymsChart"), {
+        type: "bar",
+
+        data: {
+            labels: dateLabels,
+
+            datasets: [
+                {
+                    label: "باشگاه‌های جدید",
+                    data: gymData,
+                    backgroundColor: "rgba(99, 91, 255, 0.78)",
+                    hoverBackgroundColor: "#635bff",
+                    borderRadius: 5,
+                    borderSkipped: false,
+                    maxBarThickness: 18
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                },
+
+                tooltip: commonTooltip
+            },
+
+            scales: commonScales
+        }
+    });
+
+
+    // --------------------------------------------------
+    // 3. Users vs gyms comparison chart
+    // --------------------------------------------------
+
+    const totalUsersByDate = timeline.map(item => {
+        const row = usersByDate.get(item.key);
+
+        if (!row) {
+            return 0;
+        }
+
+        return (
+            row.gymOwners +
+            row.customers +
+            row.admins +
+            row.superAdmins
+        );
+    });
+
+    new Chart(document.getElementById("comparisonChart"), {
+        type: "bar",
+
+        data: {
+            labels: dateLabels,
+
+            datasets: [
+                {
+                    label: "کاربران جدید",
+                    data: totalUsersByDate,
+                    backgroundColor: "rgba(99, 91, 255, 0.82)",
+                    borderRadius: 4,
+                    borderSkipped: false,
+                    maxBarThickness: 14
+                },
+
+                {
+                    label: "باشگاه‌های جدید",
+                    data: gymData,
+                    backgroundColor: "rgba(14, 165, 233, 0.82)",
+                    borderRadius: 4,
+                    borderSkipped: false,
+                    maxBarThickness: 14
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    rtl: true
+                },
+
+                tooltip: commonTooltip
+            },
+
+            scales: commonScales
+        }
+    });
+
+
+    // --------------------------------------------------
+    // 4. User role distribution chart
+    // --------------------------------------------------
+
+    const totalUsers = roleValues.reduce(
+        (sum, value) => sum + value,
+        0
+    );
+
+    const centerTextPlugin = {
+        id: "centerText",
+
+        afterDraw(chart) {
+            const { ctx, chartArea } = chart;
+
+            if (!chartArea) {
+                return;
+            }
+
+            const centerX = (chartArea.left + chartArea.right) / 2;
+            const centerY = (chartArea.top + chartArea.bottom) / 2;
+
+            ctx.save();
+
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.fillStyle = "#8a90a5";
+            ctx.font = '11px Vazirmatn';
+            ctx.fillText("کل کاربران", centerX, centerY - 12);
+
+            ctx.fillStyle = "#20243a";
+            ctx.font = 'bold 22px Vazirmatn';
+            ctx.fillText(
+                new Intl.NumberFormat("fa-IR").format(totalUsers),
+                centerX,
+                centerY + 17
+            );
+
+            ctx.restore();
+        }
+    };
+
+    new Chart(document.getElementById("rolesChart"), {
+        type: "doughnut",
+
+        data: {
+            labels: [
+                "صاحبان باشگاه",
+                "مشتریان",
+                "مدیران",
+                "مدیران ارشد"
+            ],
+
+            datasets: [
+                {
+                    data: roleValues,
+                    backgroundColor: [
+                        "#635bff",
+                        "#0ea5e9",
+                        "#10b981",
+                        "#f59e0b"
+                    ],
+                    hoverOffset: 7,
+                    borderWidth: 3,
+                    borderColor: "#ffffff"
+                }
+            ]
+        },
+
+        plugins: [centerTextPlugin],
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "76%",
+
+            plugins: {
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    ...commonTooltip,
+
+                    callbacks: {
+                        label(context) {
+                            const value = context.raw;
+
+                            const percentage = totalUsers
+                                ? ((value / totalUsers) * 100).toFixed(1)
+                                : 0;
+
+                            return `${context.label}: ${value} (${percentage}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+</script>
+
+</body>
+</html>

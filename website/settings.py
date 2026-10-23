@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+
 import environ
 
 env = environ.Env(
@@ -57,6 +58,7 @@ INSTALLED_APPS = [
     "payments",
     "gym_sessions",
     "attendances",
+    "dashboard",
 ]
 
 MIDDLEWARE = [

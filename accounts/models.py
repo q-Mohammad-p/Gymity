@@ -107,6 +107,9 @@ class User(AbstractBaseUser, PermissionsMixin):
         _("نقش"), choices=Role.choices, default=Role.CUSTOMER.value
     )
 
+    created = models.DateTimeField(_("تاریخ ثبت‌نام"), auto_now_add=True, null=False)
+    updated = models.DateTimeField(_("تاریخ ویرایش"), auto_now=True)
+
     USERNAME_FIELD = "phone_number"
     REQUIRED_FIELDS = ["first_name", "last_name", "role"]
 

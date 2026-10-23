@@ -1,0 +1,17 @@
+{% extends "main.html" %}
+{% block content %}
+
+    تعداد همه اعضا: {{details.active_members_count}}|درآمد کل این ماه: {{total_monthly_income}}| کل اعضای جدید : {{details.total_new_members}}|تعداد باشگاه‌ها: {{gyms_count}}<hr>
+    <a href={%url "gyms:create-gym" %}><button>افزودن باشگاه جدید</button></a>
+    <hr>
+    
+    {% for gym in gyms %}
+
+        <a href="{{gym.get_management_url}}">
+    
+        {{gym.name}}|تعدا اعضا: {{gym.total_members}}|تعداد اعضای فعال: {{gym.active_members}}|اعضای جدید: {{gym.new_members_count}}<hr>
+        </a>
+        
+    {% endfor %}
+
+{% endblock content %}

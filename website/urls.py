@@ -26,6 +26,7 @@ from . import views
 urlpatterns = [
     path("", views.IndexPage.as_view(), name="index"),
     path("", include("accounts.urls")),
+    path("dashboard/", include("dashboard.urls")),
     path("admin/", admin.site.urls),
     path("gyms/", include("gyms.urls")),
     # path("members/", include("members.urls")),

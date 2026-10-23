@@ -16,7 +16,7 @@ from django.views.generic import (
 
 from accounts.models import Role
 from members.models import Member, Status
-from memberships.models import Membership
+from memberships.models import Membership, Status as MembershipStatus
 
 from ..models import City, County, Gender, Gym, Province
 from .forms import GymCreationForm
@@ -63,9 +63,6 @@ class OwnedGymsList(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return Gym.objects.filter(owner=self.request.user)
-
-
-
 
 
 class CreateGym(LoginRequiredMixin, CreateView):
@@ -173,13 +170,13 @@ class GymManagement(LoginRequiredMixin, DetailView):
     def get_queryset(self):
         over_due_memberships = (
             Membership.objects.filter(member=OuterRef("pk"))
-            .exclude(status=Status.DEACTIVATE.value)
+            .exclude(status=MembershipStatus.DEACTIVATED.value)
             .annotate(total_paid=Sum("payments__amount", default=0))
             .filter(fee_amount__gt=F("total_paid"))
         )
 
         over_due_members = (
-            Member.objects.filter(gym=OuterRef("pk"), status=1)
+            Member.objects.filter(gym=OuterRef("pk"), status=Status.ACTIVE.value)
             .annotate(is_over_due=Exists(over_due_memberships))
             .filter(is_over_due=True)
             .values("gym")
