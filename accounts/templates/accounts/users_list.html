@@ -1,0 +1,49 @@
+{% extends "main.html" %}
+{% block content %}
+    <form method="GET">
+        <input
+            type="text"
+            name="name"
+            placeholder="Search by name"
+            value="{{ request.GET.name|default:'' }}"
+        >
+
+        <select name="role">
+            <option value="">همه نقش‌ها</option>
+
+            <option value="admin"
+                {% if request.GET.role == "admin" %}selected{% endif %}>
+                مدیر
+            </option>
+
+            <option value="super_admin"
+                {% if request.GET.role == "super_admin" %}selected{% endif %}>
+                مدیر ارشد
+            </option>
+
+            <option value="owner"
+                {% if request.GET.role == "owner" %}selected{% endif %}>
+                مالک باشگاه
+            </option>
+
+            <option value="customer"
+                {% if request.GET.role == "customer" %}selected{% endif %}>
+                مشتری باشگاه
+            </option>
+        </select>
+
+        <button type="submit">Filter</button>
+    </form>
+
+
+
+{% for user in users %}
+
+    
+
+    <a href={{user.profile.get_absolute_url}}>{{user}}|{{user.get_role_display}}</a><hr>
+
+{% endfor %}
+
+
+{% endblock content %}

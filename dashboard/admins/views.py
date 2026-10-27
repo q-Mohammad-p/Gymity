@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
 from django.db.models.aggregates import Count
+from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -76,6 +77,13 @@ class CrateAdminUser(LoginRequiredMixin, CreateView):
     template_name = "accounts/register_user.html"
     form_class = AdminCreationForm
     success_url = reverse_lazy("admin_dashboard")
+
+    def dispatch(self, request, *args, **kwargs):
+
+        if request.user.is_authenticated and request.user.role != Role.SUPER_ADMIN:
+            return HttpResponseForbidden(_("شما یه این صفحه دسترسی ندارید."))
+
+        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         data = form.cleaned_data

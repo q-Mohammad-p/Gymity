@@ -10,7 +10,40 @@
     <hr>
     {{user.get_role_display}}
     <hr>
+    {% if request.user == user %}
     <a href={%url "accounts:update" %}>ویرایش مشخصات</a>
     <hr>
     <a href={%url "accounts:delete-account" %}>حذف حساب کاربری</a>
+    {% endif %}
+    {% if request.user.role == 1 %}
+        {% if user.role == 3 or user.role == 4 or user.role == 2 %}
+            <a href="{%url "accounts:delete_user" user.pk %}"> <button>حذف کاربر</button></a>
+            <form method="post" action="{%url "accounts:disable_user" user.pk %}">
+                {% csrf_token %}
+                {% if user.is_active == True %}
+                    <input type="hidden" name="is_active" value=False>
+                    <button type="submit">غیرفعال کردن کاربر</button>
+                {% else %}
+                    <input type="hidden" name="is_active" value=True>
+                    <button type="submit">فعال کردن کاربر</button>
+                {% endif %}
+            </form>
+        {% endif %}
+
+    {% elif request.user.role == 2 %}
+        {% if user.role == 3 or user.role == 4%}
+            <a href="{%url "accounts:delete_user" user.pk %}"> <button>حذف کاربر</button></a>
+            <form method="post" action="{%url "accounts:disable_user" user.pk %}">
+                {% csrf_token %}
+                {% if user.is_active == True %}
+                    <input type="hidden" name="is_active" value=False>
+                    <button type="submit">غیرفعال کردن کاربر</button>
+                {% else %}
+                    <input type="hidden" name="is_active" value=True>
+                    <button type="submit">فعال کردن کاربر</button>
+                {% endif %}
+            </form>
+        {% endif %}
+    {% endif %}
+    
 {% endblock content %}
