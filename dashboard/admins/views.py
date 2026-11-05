@@ -99,4 +99,4 @@ class CrateAdminUser(LoginRequiredMixin, CreateView):
             self.request,
             _("کاربر با موفقیت ساخته شد."),
         )
-        return redirect("admin_dashboard")
+        return redirect("dashboard:admin_dashboard")

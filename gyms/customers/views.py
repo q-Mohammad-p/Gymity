@@ -1,5 +1,4 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Q
 from django.http import HttpResponseNotAllowed
 from django.views.generic import ListView
 
@@ -25,6 +24,6 @@ class MyGymsList(LoginRequiredMixin, ListView):
         q = self.request.GET.get("q") if self.request.GET.get("q") is not None else ""
 
         return Gym.objects.filter(
-            Q(name__icontains=q) | Q(sport_type__name_fr__icontains=q),
+            name__icontains=q,
             members__phone_number=self.request.user.phone_number,
         )

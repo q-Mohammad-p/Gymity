@@ -1,0 +1,10 @@
+{% extends "main.html" %}
+{% block content %}
+
+    {{more_details.gyms_count}} | {{more_details.total_paid}}<hr>
+
+    {% for member in gyms_list %}
+        <a href={{member.gym.get_absolute_url}}>{{member.gym}}{% if member.is_over_due %}| بدهکار{% endif %}</a><hr>
+    {% endfor %}
+
+{% endblock content %}

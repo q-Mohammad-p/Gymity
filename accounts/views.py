@@ -144,6 +144,7 @@ class UserDetail(GetAdminMixin, DetailView):
 class DeleteUser(GetAdminMixin, DeleteView):
     model = User
     template_name = "delete.html"
+    success_url = reverse_lazy("dashboard:admin_dashboard")
 
     def get_object(self, queryset=None):
         obj = super().get_object(queryset)
