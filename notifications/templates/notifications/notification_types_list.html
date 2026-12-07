@@ -1,0 +1,7 @@
+{% extends "main.html" %}
+{% block content %}
+    {% for type in types %}
+        {{type}}|<a href={% url "notifications:update_notification_type" type.pk %}><button>ویرایش</button></a>
+        <hr />
+    {% endfor %}
+{% endblock content %}

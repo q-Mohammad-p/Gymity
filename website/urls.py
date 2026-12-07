@@ -15,13 +15,12 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
-from django.contrib import admin
-from django.urls import path, include
-from django.conf.urls.static import static
-from . import settings
 from debug_toolbar.toolbar import debug_toolbar_urls
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
 
-from . import views
+from . import settings, views
 
 urlpatterns = [
     path("", views.IndexPage.as_view(), name="index"),
@@ -29,6 +28,7 @@ urlpatterns = [
     path("dashboard/", include("dashboard.urls")),
     path("admin/", admin.site.urls),
     path("gyms/", include("gyms.urls")),
+    path("notifications/", include("notifications.urls")),
     # path("members/", include("members.urls")),
 ] + debug_toolbar_urls()
 

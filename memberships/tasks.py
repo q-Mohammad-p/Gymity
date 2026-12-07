@@ -32,4 +32,4 @@ def expired_memberships_management():
 
     expired_memberships.update(status=Status.EXPIRED.value)
 
-    Membership.objects.bulk_create(new_memberships)
+    Membership.objects.bulk_create(new_memberships, batch_size=1000)

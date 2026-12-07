@@ -1,0 +1,13 @@
+{% extends "main.html" %}
+{%load to_jalali%}
+{% block content %}
+<a href={% url "notifications:create_notification" %} ><button>افزودن اعلان</button></a><hr>
+    {% for notification in notifications %}
+        <a href={% url "notifications:notification_details" notification.pk %}>
+        {{notification}}|{{notification.created | to_jalali_datetime}}|
+        {% if notification.creator %}{{notification.creator}}{%else%}خودکار{%endif%}|
+        {{notification.get_priority_display}}|
+        {{notification.get_channel_display}}</a>|<button>حذف</button><hr>
+    {% endfor %}
+
+{% endblock content %}

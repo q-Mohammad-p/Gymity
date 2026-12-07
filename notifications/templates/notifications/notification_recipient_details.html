@@ -1,0 +1,9 @@
+{% extends "main.html" %}
+    {% block content %}
+    a
+    {{notification.notification.pk}}
+        {{notification.notification.title}}
+        <p>{{notification.notification.content}}</p>
+
+    <a href={% url "notifications:notifications_inbox" %}><button>بازگشت</button></a>
+   {% endblock content %}

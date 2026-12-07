@@ -1,0 +1,12 @@
+{% extends "main.html" %}
+{% load to_jalali%}
+    {% block content %}
+    {{notification}}|
+    {{notification.in_app_notification_recipients_count}}|
+    {{notification.unread_count}}<hr>
+    {{notification.created | to_jalali_datetime}}|
+    {% if notification.creator %}{{notification.creator}}{%else%}خودکار{%endif%}|
+    {{notification.get_priority_display}}|
+    {{notification.get_channel_display}}<hr><a href={% url "notifications:update_notification" notification.pk %}><button>ویرایش</button></a>
+    <a href={% url "notifications:delete_notification" notification.pk %}><button>حذف</button></a><hr>
+   {% endblock content %}

@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "gym_sessions",
     "attendances",
     "dashboard",
+    "notifications",
 ]
 
 MIDDLEWARE = [

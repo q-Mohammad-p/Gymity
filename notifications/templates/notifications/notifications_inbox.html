@@ -1,0 +1,8 @@
+{% extends "main.html" %}
+{% block content %}
+
+    {% for notification in notifications %}
+        <a href={% url "notifications:notification_recipient_details" notification.pk %}>{{notification.notification.title}} -> {{notification.notification.content|slice:"0:50"}} | {% if notification.is_read %}خوانده شده{%else%}خوانده نشده{% endif %}</a><hr>
+    {% endfor %}
+
+{% endblock content %}
