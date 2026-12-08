@@ -11,7 +11,7 @@ from django.views.generic.edit import DeleteView
 from accounts.models import Role
 
 from .forms import NotificationCreationForm
-from .models import Notification, NotificationRecipient, NotificationType
+from .models import Notification
 from .services.notifications_serviece import send_notification
 
 
@@ -110,61 +110,3 @@ class DeleteNotification(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
 
     def test_func(self) -> bool | None:
         return self.request.user.role in [Role.ADMIN, Role.SUPER_ADMIN]
-
-
-class CreateNotificationType(LoginRequiredMixin, UserPassesTestMixin, CreateView):
-    model = NotificationType
-    fields = "__all__"
-    template_name = "notifications/create_notification.html"
-
-    def test_func(self) -> bool | None:
-        return self.request.user.role in [Role.ADMIN, Role.SUPER_ADMIN]
-
-
-class NotificationTypesList(LoginRequiredMixin, UserPassesTestMixin, ListView):
-    model = NotificationType
-    paginate_by = 10
-    context_object_name = "types"
-    template_name = "notifications/notification_types_list.html"
-
-    def test_func(self) -> bool | None:
-        return self.request.user.role in [Role.ADMIN, Role.SUPER_ADMIN]
-
-
-class NotificationTypeUpdate(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
-    model = NotificationType
-    fields = "__all__"
-    template_name = "notifications/create_notification.html"
-
-    def test_func(self) -> bool | None:
-        return self.request.user.role in [Role.ADMIN, Role.SUPER_ADMIN]
-
-
-class NotificationInbox(LoginRequiredMixin, ListView):
-    model = NotificationRecipient
-    template_name = "notifications/notifications_inbox.html"
-    context_object_name = "notifications"
-
-    def get_queryset(self):
-        return (
-            NotificationRecipient.objects.filter(user=self.request.user)
-            .select_related("notification")
-            .order_by("-created")
-        )
-
-
-class NotificationRecipientDetails(LoginRequiredMixin, DetailView):
-    model = NotificationRecipient
-    template_name = "notifications/notification_recipient_details.html"
-    context_object_name = "notification"
-
-    def get_queryset(self):
-        return super().get_queryset().filter(user=self.request.user)
-
-    def get_object(self, queryset=None):
-        obj = super().get_object(queryset)
-        if obj.is_read:
-            return obj
-        obj.is_read = True
-        obj.save()
-        return obj

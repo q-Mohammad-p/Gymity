@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 
 app_name = "notifications"
 from . import views
@@ -29,29 +29,6 @@ urlpatterns = [
         views.DeleteNotification.as_view(),
         name="delete_notification",
     ),
-    path(
-        "types/",
-        views.NotificationTypesList.as_view(),
-        name="notification_types_list",
-    ),
-    path(
-        "types/create/",
-        views.CreateNotificationType.as_view(),
-        name="create_notification_type",
-    ),
-    path(
-        "types/update/<int:pk>",
-        views.NotificationTypeUpdate.as_view(),
-        name="update_notification_type",
-    ),
-    path(
-        "inbox/",
-        views.NotificationInbox.as_view(),
-        name="notifications_inbox",
-    ),
-    path(
-        "inbox/details/<int:pk>/",
-        views.NotificationRecipientDetails.as_view(),
-        name="notification_recipient_details",
-    ),
+    path("types/", include("notifications.notification_types.urls")),
+    path("inbox/", include("notifications.notification_recipients.urls")),
 ]

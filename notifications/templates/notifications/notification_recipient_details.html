@@ -6,4 +6,8 @@
         <p>{{notification.notification.content}}</p>
 
     <a href={% url "notifications:notifications_inbox" %}><button>بازگشت</button></a>
+    <form method="post" action={% url "notifications:delete_notification_recipient" notification.pk %}>
+        {% csrf_token%}
+        <button type="submit">حذف</button>
+    </form>
    {% endblock content %}
