@@ -16,6 +16,7 @@ from django.views.generic import (
     View,
 )
 
+from accounts.models import Role
 from gyms.models import Gym
 from members.models import Member
 from members.models import Status as member_status
@@ -27,7 +28,10 @@ from .models import GymSession
 
 class GetGymMixin(LoginRequiredMixin):
     def dispatch(self, request, *args, **kwargs):
-        self.gym = get_object_or_404(Gym, pk=kwargs["gym_pk"], owner=request.user)
+        if request.user.role == Role.SUPER_ADMIN:
+            self.gym = get_object_or_404(Gym, pk=kwargs["gym_pk"])
+        else:
+            self.gym = get_object_or_404(Gym, pk=kwargs["gym_pk"], owner=request.user)
         return super().dispatch(request, *args, **kwargs)
 
 
@@ -134,19 +138,7 @@ class AddMemberToSession(GetGymMixin, FormView):
     form_class = MembersListForm
 
     def get_success_url(self):
-        # return reverse(
-        #     "gyms:gym_sessions:session-details",
-        #     kwargs={
-        #         "slug": self.kwargs["slug"],
-        #         "gym_slug": self.gym.slug,
-        #         "gym_pk": self.gym.pk,
-        #         "pk": self.kwargs["pk"],
-        #     },
-        # )
         return self.gym_session.get_absolute_url()
-
-    def dispatch(self, request, *args, **kwargs):
-        return super().dispatch(request, *args, **kwargs)
 
     def get_form_kwargs(self):
         self.gym_session = get_object_or_404(

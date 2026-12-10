@@ -16,4 +16,5 @@ class GymCreationForm(forms.ModelForm):
             "province",
             "county",
             "city",
+            "is_active",
         ]

@@ -15,33 +15,13 @@ urlpatterns = [
         name="gym-profile",
     ),
     path(
-        "<str:province>/city/<str:city>/sport/<str:sport_type>/",
-        views.GymsList.as_view(),
-        name="province-city-sport-list",
-    ),
-    path(
-        "<str:province>/city/<str:city>/",
-        views.GymsList.as_view(),
-        name="province-city-list",
-    ),
-    path(
-        "<str:province>/sport/<str:sport_type>/",
-        views.GymsList.as_view(),
-        name="province-sport-list",
-    ),
-    path(
-        "<str:province>/",
-        views.GymsList.as_view(),
-        name="province-list",
-    ),
-    path(
-        "sport/<str:sport_type>/",
-        views.GymsList.as_view(),
-        name="sport-list",
-    ),
-    path(
         "",
         views.GymsList.as_view(),
         name="all-list",
+    ),
+    path(
+        "user/<int:pk>/other_gyms/",
+        views.OtherGymsList.as_view(),
+        name="other_gyms_list",
     ),
 ]

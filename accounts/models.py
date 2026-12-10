@@ -1,6 +1,7 @@
 from django.contrib.auth.models import (
     AbstractBaseUser,
     BaseUserManager,
+    Group,
     PermissionsMixin,
 )
 from django.core.validators import FileExtensionValidator
@@ -49,6 +50,9 @@ class UserManager(BaseUserManager):
 
         user.set_password(password)
         user.save()
+        role = Role(role).name
+        group = Group.objects.get(name=role)
+        user.groups.add(group)
 
         return user
 

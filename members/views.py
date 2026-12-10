@@ -12,6 +12,7 @@ from django.db.models import (
     Sum,
     When,
 )
+from django.http import request
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
@@ -21,6 +22,7 @@ from django.views.generic import (
     UpdateView,
 )
 
+from accounts.models import Role
 from attendances.models import Attendance
 from gyms.models import Gym
 from memberships.models import Membership, Status
@@ -31,7 +33,10 @@ from .models import Member
 
 class GetGymMixin(LoginRequiredMixin):
     def dispatch(self, request, *args, **kwargs):
-        self.gym = get_object_or_404(Gym, pk=kwargs["gym_pk"], owner=request.user)
+        if request.user.role == Role.SUPER_ADMIN:
+            self.gym = get_object_or_404(Gym, pk=kwargs["gym_pk"])
+        else:
+            self.gym = get_object_or_404(Gym, pk=kwargs["gym_pk"], owner=request.user)
         return super().dispatch(request, *args, **kwargs)
 
 
@@ -109,15 +114,20 @@ class DeleteMember(LoginRequiredMixin, DeleteView):
         return response
 
     def get_queryset(self):
-        return (
+        queryset = (
             super()
             .get_queryset()
             .filter(
-                gym__owner=self.request.user,
                 gym__slug=self.kwargs["gym_slug"],
                 gym__pk=self.kwargs["gym_pk"],
             )
             .select_related("gym")
+        )
+
+        if self.request.user.role == Role.SUPER_ADMIN:
+            return queryset
+        return queryset.filter(
+            gym__owner=self.request.user,
         )
 
 
@@ -134,14 +144,21 @@ class MemberDetails(LoginRequiredMixin, DetailView):
             .filter(fee_amount__gt=F("total_paid"))
         )
 
-        return (
-            Member.objects.filter(
+        if self.request.user.role == Role.SUPER_ADMIN:
+            member = Member.objects.filter(
+                gym__slug=self.kwargs["gym_slug"],
+                slug=self.kwargs["member_slug"],
+            )
+        else:
+            member = Member.objects.filter(
                 Q(gym__owner=self.request.user)
                 | Q(phone_number=self.request.user.phone_number),
                 gym__slug=self.kwargs["gym_slug"],
                 slug=self.kwargs["member_slug"],
             )
-            .select_related("gym")
+
+        return (
+            member.select_related("gym")
             .prefetch_related(
                 Prefetch(
                     "memberships",
@@ -251,19 +268,27 @@ class MemberAttendanceDetails(LoginRequiredMixin, DetailView):
     def get_object(self):
         date_info = self.get_date_info()
 
+        member = Member.objects.prefetch_related(
+            Prefetch(
+                "attendance",
+                queryset=Attendance.objects.filter(
+                    date__range=(
+                        date_info["g_date_first"],
+                        date_info["g_date_last"],
+                    )
+                ),
+                to_attr="month_attendances",
+            )
+        )
+
+        if self.request.user.role == Role.SUPER_ADMIN:
+            return get_object_or_404(
+                member,
+                pk=self.kwargs["pk"],
+                slug=self.kwargs["member_slug"],
+            )
         return get_object_or_404(
-            Member.objects.prefetch_related(
-                Prefetch(
-                    "attendance",
-                    queryset=Attendance.objects.filter(
-                        date__range=(
-                            date_info["g_date_first"],
-                            date_info["g_date_last"],
-                        )
-                    ),
-                    to_attr="month_attendances",
-                )
-            ),
+            member,
             Q(gym__owner=self.request.user)
             | Q(phone_number=self.request.user.phone_number),
             pk=self.kwargs["pk"],

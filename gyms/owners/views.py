@@ -3,7 +3,6 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count, Exists, F, OuterRef, Prefetch, Sum
 from django.http import HttpResponseForbidden
-from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import (
@@ -16,7 +15,8 @@ from django.views.generic import (
 
 from accounts.models import Role
 from members.models import Member, Status
-from memberships.models import Membership, Status as MembershipStatus
+from memberships.models import Membership
+from memberships.models import Status as MembershipStatus
 
 from ..models import City, County, Gender, Gym, Province
 from .forms import GymCreationForm
@@ -57,7 +57,10 @@ class OwnedGymsList(LoginRequiredMixin, ListView):
     context_object_name = "gyms"
 
     def dispatch(self, request, *args, **kwargs):
-        if request.user.role == Role.CUSTOMER.value:
+        if request.user.is_authenticated and request.user.role not in [
+            Role.GYM_OWNER,
+            Role.SUPER_ADMIN,
+        ]:
             return HttpResponseForbidden()
         return super().dispatch(request, *args, **kwargs)
 
@@ -71,7 +74,10 @@ class CreateGym(LoginRequiredMixin, CreateView):
     form_class = GymCreationForm
 
     def dispatch(self, request, *args, **kwargs):
-        if request.user.role == Role.CUSTOMER.value:
+        if request.user.is_authenticated and request.user.role not in [
+            Role.GYM_OWNER,
+            Role.SUPER_ADMIN,
+        ]:
             return HttpResponseForbidden()
         return super().dispatch(request, *args, **kwargs)
 
@@ -183,6 +189,15 @@ class GymManagement(LoginRequiredMixin, DetailView):
             .annotate(count=Count("pk"))
             .values("count")
         )
+        if self.request.user.role == Role.SUPER_ADMIN:
+            return Gym.objects.prefetch_related(
+                Prefetch(
+                    "members",
+                    queryset=Member.objects.annotate(
+                        is_over_due=Exists(over_due_memberships)
+                    ),
+                )
+            ).annotate(over_due_number=over_due_members)
 
         return (
             Gym.objects.filter(owner=self.request.user)

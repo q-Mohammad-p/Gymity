@@ -32,6 +32,7 @@
         <button><a href={%url "gyms:update-gym" slug=gym.slug pk=gym.id %}>ویرایش اطلاعات</a></button>
         <button><a href={%url "gyms:delete-gym" slug=gym.slug pk=gym.id %}>حذف باشگاه</a></button>
     {% endif %}
+        <a href={% url "gyms:other_gyms_list" gym.owner.pk %}  ><button>سایر باشگاه‌های {{gym.owner}}</button></a>
 
         {% if member and request.user.role == 4 %}
         <button><a href={%url "gyms:members:member-details" gym_slug=gym.slug gym_pk=gym.id member_slug=member.slug pk=member.pk %}>وضعیت من در این باشگاه</a></button>
@@ -69,7 +70,7 @@
     console.log("Latitude:", latitudeValue);
     console.log("Longitude:", longitudeValue);
 
-    const neshanMap = new L.Map("map", { 
+    const neshanMap = new L.Map("map", {
         key: "{{NESHAN_MAP_API_KEY}}",
         center: [
                 selectedLat,
@@ -82,7 +83,7 @@
 
 </script>
     {% endif %}
-    
+
+
+
 {% endblock content %}
-
-

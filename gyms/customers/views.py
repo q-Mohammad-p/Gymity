@@ -15,8 +15,8 @@ class MyGymsList(LoginRequiredMixin, ListView):
     def dispatch(self, request, *args, **kwargs):
         response = super().dispatch(request, *args, **kwargs)
         user = request.user
-        if user.is_authenticated and user.role == Role.GYM_OWNER:
-            return HttpResponseNotAllowed()
+        if user.is_authenticated and user.role != Role.CUSTOMER:
+            return HttpResponseNotAllowed("you are not a customer")
         return response
 
     def get_queryset(self):

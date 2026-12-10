@@ -133,6 +133,8 @@ class Gym(models.Model):
 
     slug = models.SlugField(null=True, blank=True, allow_unicode=True)
 
+    is_active = models.BooleanField(verbose_name="وضیعیت فعالیت", default=True)
+
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
 

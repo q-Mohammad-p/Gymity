@@ -33,6 +33,15 @@ class UserCreationForm(BaseUserCreationForm):
 
         return phone_number
 
+    def save(self, commit=True):
+        return User.objects.create_user(
+            first_name=self.cleaned_data["first_name"],
+            last_name=self.cleaned_data["last_name"],
+            phone_number=self.cleaned_data["phone_number"],
+            role=int(self.cleaned_data["role"]),
+            password=self.cleaned_data["password1"],
+        )
+
     class Meta:
         model = User
         fields = [
