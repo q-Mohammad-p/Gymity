@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "attendances",
     "dashboard",
     "notifications",
+    "core",
 ]
 
 MIDDLEWARE = [

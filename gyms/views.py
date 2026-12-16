@@ -79,14 +79,14 @@ class GymProfile(DetailView):
         context = super().get_context_data(**kwargs)
         context["Gender"] = Gender(self.object.gender).label
         context["NESHAN_MAP_API_KEY"] = settings.NESHAN_MAP_API_KEY
-        if self.request.user.role == Role.CUSTOMER.value:
-            try:
-                context["member"] = Member.objects.get(
-                    phone_number=self.request.user.phone_number,
-                    gym__slug=self.kwargs["slug"],
-                )
-            except Member.DoesNotExist:
-                context["member"] = None
+        # if self.request.user.role == Role.CUSTOMER.value:
+        #     try:
+        #         context["member"] = Member.objects.get(
+        #             phone_number=self.request.user.phone_number,
+        #             gym__slug=self.kwargs["slug"],
+        #         )
+        #     except Member.DoesNotExist:
+        #         context["member"] = None
         return context
 
 

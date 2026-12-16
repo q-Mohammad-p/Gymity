@@ -55,6 +55,7 @@ class Gym(models.Model):
         verbose_name=_("مالک"),
         null=False,
         blank=False,
+        related_name="gyms",
     )
 
     name = models.CharField(
