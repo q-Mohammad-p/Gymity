@@ -12,7 +12,6 @@ from django.db.models import (
     Sum,
     When,
 )
-from django.http import request
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import (

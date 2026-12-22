@@ -22,19 +22,26 @@
             <option value="">همه استان‌ها</option>
 
             {% for province in locations %}
-
-            <option value="{{ province.name }}">{{ province.name }}</option>
-
+            <option value="{{ province }}">{{ province }}</option>
             {% endfor %}
+        </select>
+    </div>
+
+    <!-- County -->
+    <div>
+        <label for="county">شهرستان:</label>
+
+        <select id="county" name="county" disabled>
+            <option value="">همه شهرستان‌ها</option>
         </select>
     </div>
 
     <!-- City -->
     <div>
-        <label for="city">شهر:</label>
+        <label for="city">شهر یا روستا:</label>
 
         <select id="city" name="city" disabled>
-            <option value="">همه شهرها</option>
+            <option value="">همه شهرها و روستاها</option>
         </select>
     </div>
 
@@ -46,9 +53,7 @@
             <option value="">همه رشته‌ها</option>
 
             {% for sport in sport_types %}
-
             <option value="{{ sport.slug }}">{{ sport.name_fr }}</option>
-
             {% endfor %}
         </select>
     </div>
@@ -131,9 +136,12 @@
         );
 
         const provinceSelect = document.getElementById("province");
+        const countySelect = document.getElementById("county");
         const citySelect = document.getElementById("city");
+
         const sportSelect = document.getElementById("sport_type");
         const searchInput = document.getElementById("search");
+
         const form = document.getElementById("filter-form");
 
         // Current GET parameters
@@ -141,62 +149,84 @@
         const params = new URLSearchParams(window.location.search);
 
         const currentProvince = params.get("province") || "";
+        const currentCounty = params.get("county") || "";
         const currentCity = params.get("city") || "";
         const currentSport = params.get("sport_type") || "";
 
         /*
-         * Load cities based on province
+         * Reset select options
          */
 
-        function loadCities(provinceName, selectedCity = "") {
-            citySelect.innerHTML = "";
+        function resetSelect(select, label) {
+            select.innerHTML = "";
 
-            const defaultOption = document.createElement("option");
+            const option = document.createElement("option");
 
-            defaultOption.value = "";
-            defaultOption.textContent = "همه شهرها";
+            option.value = "";
+            option.textContent = label;
 
-            citySelect.appendChild(defaultOption);
+            select.appendChild(option);
 
-            if (!provinceName) {
-                citySelect.disabled = true;
+            select.disabled = true;
+        }
 
+        /*
+         * Add options to select
+         */
+
+        function addOptions(select, items, selectedValue = "") {
+            for (const item of items) {
+                const option = document.createElement("option");
+
+                option.value = item;
+                option.textContent = item;
+
+                select.appendChild(option);
+            }
+
+            select.disabled = items.length === 0;
+
+            if (selectedValue) {
+                select.value = selectedValue;
+            }
+        }
+
+        /*
+         * Load counties based on province
+         */
+
+        function loadCounties(provinceName, selectedCounty = "") {
+            resetSelect(countySelect, "همه شهرستان‌ها");
+            resetSelect(citySelect, "همه شهرها و روستاها");
+
+            if (!provinceName || !locations[provinceName]) {
                 return;
             }
 
-            const province = locations.find(
-                (item) => item.name === provinceName,
-            );
+            const counties = Object.keys(locations[provinceName]);
 
-            if (!province) {
-                citySelect.disabled = true;
+            addOptions(countySelect, counties, selectedCounty);
+        }
 
-                return;
-            }
+        /*
+         * Load cities based on county
+         */
 
-            for (const county of province.counties) {
-                for (const city of county.cities) {
-                    const option = document.createElement("option");
-
-                    option.value = city.name;
-                    option.textContent = city.name;
-
-                    citySelect.appendChild(option);
-                }
-            }
-
-            citySelect.disabled = false;
-
-            // Restore selected city
+        function loadCities(provinceName, countyName, selectedCity = "") {
+            resetSelect(citySelect, "همه شهرها و روستاها");
 
             if (
-                selectedCity &&
-                Array.from(citySelect.options).some(
-                    (option) => option.value === selectedCity,
-                )
+                !provinceName ||
+                !countyName ||
+                !locations[provinceName] ||
+                !locations[provinceName][countyName]
             ) {
-                citySelect.value = selectedCity;
+                return;
             }
+
+            const cities = locations[provinceName][countyName];
+
+            addOptions(citySelect, cities, selectedCity);
         }
 
         /*
@@ -204,9 +234,15 @@
          */
 
         provinceSelect.addEventListener("change", function () {
-            // Reset city when province changes
+            loadCounties(this.value);
+        });
 
-            loadCities(this.value);
+        /*
+         * County change event
+         */
+
+        countySelect.addEventListener("change", function () {
+            loadCities(provinceSelect.value, this.value);
         });
 
         /*
@@ -214,31 +250,46 @@
          */
 
         function buildUrl() {
-            const params = new URLSearchParams();
-
+            const params = new URLSearchParams(window.location.search);
+        
             const province = provinceSelect.value;
+            const county = countySelect.value;
             const city = citySelect.value;
+        
             const sport = sportSelect.value;
             const q = searchInput.value.trim();
-
+        
+            // Remove old filter values
+            params.delete("province");
+            params.delete("county");
+            params.delete("city");
+            params.delete("sport_type");
+            params.delete("q");
+            params.delete("page");
+        
+            // Add new filters
             if (province) {
                 params.set("province", province);
             }
-
-            if (city && province) {
+        
+            if (county && province) {
+                params.set("county", county);
+            }
+        
+            if (city && county) {
                 params.set("city", city);
             }
-
+        
             if (sport) {
                 params.set("sport_type", sport);
             }
-
+        
             if (q) {
                 params.set("q", q);
             }
-
+        
             const queryString = params.toString();
-
+        
             return queryString
                 ? `${window.location.pathname}?${queryString}`
                 : window.location.pathname;
@@ -263,9 +314,11 @@
         sportSelect.value = currentSport;
 
         if (currentProvince) {
-            loadCities(currentProvince, currentCity);
-        } else {
-            loadCities("");
+            loadCounties(currentProvince, currentCounty);
+        }
+
+        if (currentCounty) {
+            loadCities(currentProvince, currentCounty, currentCity);
         }
     });
 </script>

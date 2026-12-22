@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.cache import cache
 from django.db.models import Count, Exists, F, OuterRef, Prefetch, Sum
 from django.http import HttpResponseForbidden
 from django.urls import reverse_lazy
@@ -14,41 +15,13 @@ from django.views.generic import (
 )
 
 from accounts.models import Role
+from gyms.location_services import get_cached_locations
 from members.models import Member, Status
 from memberships.models import Membership
 from memberships.models import Status as MembershipStatus
 
-from ..models import City, County, Gender, Gym, Province
+from ..models import City, County, Gym, Province
 from .forms import GymCreationForm
-
-
-def get_location():
-
-    locations = [
-        {
-            "id": province.id,
-            "name": province.name,
-            "counties": [
-                {
-                    "id": county.id,
-                    "name": county.name,
-                    "cities": [
-                        {
-                            "id": city.id,
-                            "name": city.name,
-                        }
-                        for city in county.cities.all()
-                    ],
-                }
-                for county in province.counties.all()
-            ],
-        }
-        for province in Province.objects.prefetch_related("counties__cities").order_by(
-            "name"
-        )
-    ]
-
-    return locations
 
 
 class OwnedGymsList(LoginRequiredMixin, ListView):
@@ -84,7 +57,7 @@ class CreateGym(LoginRequiredMixin, CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["NESHAN_MAP_API_KEY"] = settings.NESHAN_MAP_API_KEY
-        context["locations"] = get_location()
+        context["locations"] = get_cached_locations()
         return context
 
     def get_success_url(self):
@@ -138,7 +111,7 @@ class UpdateGym(LoginRequiredMixin, UpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["NESHAN_MAP_API_KEY"] = settings.NESHAN_MAP_API_KEY
-        context["locations"] = get_location()
+        context["locations"] = get_cached_locations()
         return context
 
     def get_queryset(self):
@@ -173,7 +146,16 @@ class GymManagement(LoginRequiredMixin, DetailView):
     context_object_name = "gym"
     template_name = "gyms/gym_management_page.html"
 
+    def get_object(self):
+        result = cache.get(f"gym{self.kwargs['pk']}:members")
+        if result:
+            return result
+        gym = super().get_object()
+        cache.set(f"gym{self.kwargs['pk']}:members", gym, 1800)
+        return gym
+
     def get_queryset(self):
+
         over_due_memberships = (
             Membership.objects.filter(member=OuterRef("pk"))
             .exclude(status=MembershipStatus.DEACTIVATED.value)
@@ -190,14 +172,19 @@ class GymManagement(LoginRequiredMixin, DetailView):
             .values("count")
         )
         if self.request.user.role == Role.SUPER_ADMIN:
-            return Gym.objects.prefetch_related(
-                Prefetch(
-                    "members",
-                    queryset=Member.objects.annotate(
-                        is_over_due=Exists(over_due_memberships)
-                    ),
+            return (
+                Gym.objects.filter(pk=self.kwargs["pk"])
+                .prefetch_related(
+                    Prefetch(
+                        "members",
+                        queryset=Member.objects.annotate(
+                            is_over_due=Exists(over_due_memberships)
+                        ),
+                    )
                 )
-            ).annotate(over_due_number=over_due_members)
+                .annotate(over_due_number=over_due_members)
+                .only("pk", "slug", "owner")
+            )
 
         return (
             Gym.objects.filter(owner=self.request.user)
@@ -210,4 +197,5 @@ class GymManagement(LoginRequiredMixin, DetailView):
                 )
             )
             .annotate(over_due_number=over_due_members)
+            .only("pk", "slug", "owner")
         )

@@ -1,19 +1,13 @@
-# from django.db.models.signals import post_save
-# from django.utils.translation import gettext_lazy as _
+from django.core.cache import cache
+from django.db import transaction
+from django.db.models.signals import post_delete, post_save
 
-# from gym_sessions.models import GymSession
-
-# from .models import Gym
-
-
-# def CreateGymSession(sender, instance, created, **kwargs):
-#     if created:
-#         GymSession.objects.create(
-#             gym=instance,
-#             name=_("سانس ۱"),
-#             start_time=instance.opening_time,
-#             end_time=instance.closing_time,
-#         )
+from gyms.models import Gym
 
 
-# post_save.connect(CreateGymSession, sender=Gym)
+def invalidate_gyms_list_cache(sender, instance, **kwargs):
+    transaction.on_commit(lambda: cache.delete("gyms:list"))
+
+
+post_delete.connect(invalidate_gyms_list_cache, Gym)
+post_save.connect(invalidate_gyms_list_cache, Gym)

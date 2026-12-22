@@ -1,20 +1,14 @@
-{% extends "main.html" %}
+{% extends "main.html" %} {% block content %}
 
-{% block content %}
+<link
+    rel="stylesheet"
+    href="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.css"
+/>
 
-<link rel="stylesheet" href="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.css" />
-
-<script src="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.js">
-</script>
-
+<script src="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.js"></script>
 
 <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-
-    <!-- Dropdown selects -->
-    
-
-    {{ form.as_p }}
+    {% csrf_token %} {{ form.as_p }}
 
     <p>
         <label for="id_province">استان:</label>
@@ -25,128 +19,163 @@
 
     <p>
         <label for="id_county">شهرستان:</label>
-        <select id="id_county" disabled  name="county">
+        <select id="id_county" name="county" disabled>
             <option value="">ابتدا استان را انتخاب کنید</option>
         </select>
     </p>
 
     <p>
-        <label for="id_city">شهر:</label>
+        <label for="id_city">شهر یا روستا:</label>
         <select id="id_city" name="city" disabled>
             <option value="">ابتدا شهرستان را انتخاب کنید</option>
         </select>
     </p>
 
-    <input type="hidden" name="latitude" id="id_latitude" value="{{ object.latitude|default:'' }}">
-    <input type="hidden" name="longitude" id="id_longitude" value="{{ object.longitude|default:'' }}">
+    <input
+        type="hidden"
+        name="latitude"
+        id="id_latitude"
+        value="{{ object.latitude|default:'' }}"
+    />
+    <input
+        type="hidden"
+        name="longitude"
+        id="id_longitude"
+        value="{{ object.longitude|default:'' }}"
+    />
 
-    <div id="map" style="width: 100%; max-width: 700px; height: 350px; margin-top: 20px; border-radius: 10px; overflow: hidden;"></div>
+    <div
+        id="map"
+        style="
+            width: 100%;
+            max-width: 700px;
+            height: 350px;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        "
+    ></div>
 
-    <div style="margin-top: 12px; direction: rtl;">
-        <button type="button" id="locationButton" onclick="findMyLocation()">📍 پیدا کردن موقعیت من</button>
-        <span id="locationStatus" style="margin-right: 10px;"></span>
+    <div style="margin-top: 12px; direction: rtl">
+        <button type="button" id="locationButton" onclick="findMyLocation()">
+            📍 پیدا کردن موقعیت من
+        </button>
+        <span id="locationStatus" style="margin-right: 10px"></span>
     </div>
 
-    <button type="submit" style="margin-top: 15px;">ذخیره تغییرات</button>
+    <button type="submit" style="margin-top: 15px">ذخیره تغییرات</button>
 </form>
 
-<!-- Pass JSON securely to JavaScript -->
 {{ locations|json_script:"locations-data" }}
 
-
-
 <script>
-    const locations = JSON.parse(document.getElementById('locations-data').textContent);
+    const locations = JSON.parse(
+        document.getElementById("locations-data").textContent,
+    );
 
-    const provinceSelect = document.getElementById('id_province');
-    const countySelect = document.getElementById('id_county');
-    const citySelect = document.getElementById('id_city');
+    const provinceSelect = document.getElementById("id_province");
+    const countySelect = document.getElementById("id_county");
+    const citySelect = document.getElementById("id_city");
 
-    // Current values from Django instance (pass null or empty string if creating new)
-    const initialProvinceId = parseInt("{{ object.province_id|default:'' }}") || null;
-    const initialCountyId = parseInt("{{ object.county_id|default:'' }}") || null;
-    const initialCityId = parseInt("{{ object.city_id|default:'' }}") || null;
+    const initialProvince = "{{ object.province.name|default:''|escapejs }}";
+    const initialCounty = "{{ object.county.name|default:''|escapejs }}";
+    const initialCity = "{{ object.city.name|default:''|escapejs }}";
 
-    // Helper: Load Counties based on selected Province ID
-    function loadCounties(provinceId, selectedCountyId = null) {
-        countySelect.innerHTML = '<option value="">انتخاب شهرستان...</option>';
-        citySelect.innerHTML = '<option value="">ابتدا شهرستان را انتخاب کنید</option>';
+    function resetSelect(select, placeholder) {
+        select.innerHTML = "";
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = placeholder;
+        select.appendChild(option);
+    }
+
+    function loadCounties(provinceName, selectedCounty = "") {
+        resetSelect(countySelect, "انتخاب شهرستان...");
+        resetSelect(citySelect, "ابتدا شهرستان را انتخاب کنید");
+
         citySelect.disabled = true;
 
-        if (!provinceId) {
+        if (!provinceName || !locations[provinceName]) {
             countySelect.disabled = true;
             return;
         }
 
-        const selectedProvince = locations.find(p => p.id === provinceId);
+        const counties = locations[provinceName];
 
-        if (selectedProvince && selectedProvince.counties.length > 0) {
-            selectedProvince.counties.forEach(county => {
-                const option = document.createElement('option');
-                option.value = county.id;
-                option.textContent = county.name;
-                if (county.id === selectedCountyId) option.selected = true;
-                countySelect.appendChild(option);
-            });
-            countySelect.disabled = false;
-        } else {
-            countySelect.disabled = true;
-        }
+        Object.keys(counties).forEach((countyName) => {
+            const option = document.createElement("option");
+            option.value = countyName;
+            option.textContent = countyName;
+
+            if (countyName === selectedCounty) {
+                option.selected = true;
+            }
+
+            countySelect.appendChild(option);
+        });
+
+        countySelect.disabled = false;
     }
 
-    // Helper: Load Cities based on selected County ID
-    function loadCities(provinceId, countyId, selectedCityId = null) {
-        citySelect.innerHTML = '<option value="">انتخاب شهر...</option>';
+    function loadCities(provinceName, countyName, selectedCity = "") {
+        resetSelect(citySelect, "انتخاب شهر یا روستا...");
 
-        if (!countyId) {
+        if (
+            !provinceName ||
+            !countyName ||
+            !locations[provinceName] ||
+            !locations[provinceName][countyName]
+        ) {
             citySelect.disabled = true;
             return;
         }
 
-        const selectedProvince = locations.find(p => p.id === provinceId);
-        const selectedCounty = selectedProvince?.counties.find(c => c.id === countyId);
+        const cities = locations[provinceName][countyName];
 
-        if (selectedCounty && selectedCounty.cities.length > 0) {
-            selectedCounty.cities.forEach(city => {
-                const option = document.createElement('option');
-                option.value = city.id;
-                option.textContent = city.name;
-                if (city.id === selectedCityId) option.selected = true;
-                citySelect.appendChild(option);
-            });
-            citySelect.disabled = false;
-        } else {
-            citySelect.disabled = true;
-        }
+        cities.forEach((cityName) => {
+            const option = document.createElement("option");
+            option.value = cityName;
+            option.textContent = cityName;
+
+            if (cityName === selectedCity) {
+                option.selected = true;
+            }
+
+            citySelect.appendChild(option);
+        });
+
+        citySelect.disabled = false;
     }
 
-    // --- Event Listeners ---
+    // Populate provinces
+    Object.keys(locations).forEach((provinceName) => {
+        const option = document.createElement("option");
+        option.value = provinceName;
+        option.textContent = provinceName;
 
-    provinceSelect.addEventListener('change', function () {
-        loadCounties(parseInt(this.value));
-    });
+        if (provinceName === initialProvince) {
+            option.selected = true;
+        }
 
-    countySelect.addEventListener('change', function () {
-        const provinceId = parseInt(provinceSelect.value);
-        loadCities(provinceId, parseInt(this.value));
-    });
-
-    // --- Page Initialization ---
-
-    // 1. Populate Provinces
-    locations.forEach(province => {
-        const option = document.createElement('option');
-        option.value = province.id;
-        option.textContent = province.name;
-        if (province.id === initialProvinceId) option.selected = true;
         provinceSelect.appendChild(option);
     });
 
-    // 2. Cascade initial values if editing an existing Gym instance
-    if (initialProvinceId) {
-        loadCounties(initialProvinceId, initialCountyId);
-        if (initialCountyId) {
-            loadCities(initialProvinceId, initialCountyId, initialCityId);
+    // Province change
+    provinceSelect.addEventListener("change", function () {
+        loadCounties(this.value);
+    });
+
+    // County change
+    countySelect.addEventListener("change", function () {
+        loadCities(provinceSelect.value, this.value);
+    });
+
+    // Initialize existing values when editing
+    if (initialProvince) {
+        loadCounties(initialProvince, initialCounty);
+
+        if (initialCounty) {
+            loadCities(initialProvince, initialCounty, initialCity);
         }
     }
 </script>
@@ -158,251 +187,128 @@
     let selectedLat = parseFloat(latitudeValue);
     let selectedLng = parseFloat(longitudeValue);
 
-
     console.log("Latitude:", latitudeValue);
     console.log("Longitude:", longitudeValue);
 
-    if (
-        Number.isNaN(selectedLat) ||
-        Number.isNaN(selectedLng)
-    ) {
+    if (Number.isNaN(selectedLat) || Number.isNaN(selectedLng)) {
+        console.error("مختصات معتبر نیستند.");
 
-        console.error(
-            "مختصات معتبر نیستند."
-        );
-
-        document.getElementById(
-            "locationStatus"
-        ).innerText =
+        document.getElementById("locationStatus").innerText =
             "مختصات قبلی وجود ندارد؛ یک موقعیت روی نقشه انتخاب کنید.";
     }
 
-
-    if (
-        Number.isNaN(selectedLat) ||
-        Number.isNaN(selectedLng)
-    ) {
-
+    if (Number.isNaN(selectedLat) || Number.isNaN(selectedLng)) {
         selectedLat = 35.6892;
-        selectedLng = 51.3890;
-
+        selectedLng = 51.389;
     }
 
-    const neshanMap = new L.Map(
-        "map",
-        {
+    const neshanMap = new L.Map("map", {
+        key: "{{NESHAN_MAP_API_KEY}}",
 
-            key: "{{NESHAN_MAP_API_KEY}}",
+        maptype: "dreamy",
 
-            maptype: "dreamy",
+        center: [selectedLat, selectedLng],
 
-            center: [
-                selectedLat,
-                selectedLng
-            ],
+        zoom: 16,
+    });
 
-            zoom: 16,
-
-        }
-    );
-
-
-    let marker = L.marker(
-        [
-            selectedLat,
-            selectedLng
-        ]
-    ).addTo(neshanMap);
+    let marker = L.marker([selectedLat, selectedLng]).addTo(neshanMap);
 
     function updateLocation(lat, lng) {
-
         selectedLat = lat;
         selectedLng = lng;
 
+        document.getElementById("id_latitude").value = lat.toFixed(10);
 
-        document.getElementById(
-            "id_latitude"
-        ).value =
-            lat.toFixed(10);
+        document.getElementById("id_longitude").value = lng.toFixed(10);
 
+        marker.setLatLng([lat, lng]);
 
-        document.getElementById(
-            "id_longitude"
-        ).value =
-            lng.toFixed(10);
-
-
-        marker.setLatLng(
-            [
-                lat,
-                lng
-            ]
-        );
-
-
-        document.getElementById(
-            "locationStatus"
-        ).innerText =
+        document.getElementById("locationStatus").innerText =
             "موقعیت انتخاب شد.";
 
+        console.log("Latitude:", lat.toFixed(10));
 
-        console.log(
-            "Latitude:",
-            lat.toFixed(10)
-        );
-
-        console.log(
-            "Longitude:",
-            lng.toFixed(10)
-        );
+        console.log("Longitude:", lng.toFixed(10));
     }
 
-    neshanMap.on(
-        "click",
-        function (e) {
-
-            updateLocation(
-                e.latlng.lat,
-                e.latlng.lng
-            );
-
-        }
-    );
-
+    neshanMap.on("click", function (e) {
+        updateLocation(e.latlng.lat, e.latlng.lng);
+    });
 
     function findMyLocation() {
-
         if (!navigator.geolocation) {
-
-            alert(
-                "مرورگر شما از موقعیت مکانی پشتیبانی نمی‌کند."
-            );
+            alert("مرورگر شما از موقعیت مکانی پشتیبانی نمی‌کند.");
 
             return;
         }
 
+        const button = document.getElementById("locationButton");
 
-        const button =
-            document.getElementById(
-                "locationButton"
-            );
-
-
-        const status =
-            document.getElementById(
-                "locationStatus"
-            );
-
+        const status = document.getElementById("locationStatus");
 
         button.disabled = true;
 
-        button.innerText =
-            "در حال پیدا کردن موقعیت...";
+        button.innerText = "در حال پیدا کردن موقعیت...";
 
         status.innerText = "";
 
-
         navigator.geolocation.getCurrentPosition(
-
             function (position) {
+                const lat = position.coords.latitude;
 
-                const lat =
-                    position.coords.latitude;
+                const lng = position.coords.longitude;
 
-                const lng =
-                    position.coords.longitude;
+                updateLocation(lat, lng);
 
+                neshanMap.setView([lat, lng], 17);
 
-                updateLocation(
-                    lat,
-                    lng
-                );
-
-
-                neshanMap.setView(
-                    [
-                        lat,
-                        lng
-                    ],
-                    17
-                );
-
-
-                status.innerText =
-                    "موقعیت شما پیدا شد.";
-
+                status.innerText = "موقعیت شما پیدا شد.";
 
                 button.disabled = false;
 
-                button.innerText =
-                    "📍 پیدا کردن موقعیت من";
-
+                button.innerText = "📍 پیدا کردن موقعیت من";
             },
-
 
             function (error) {
-
                 button.disabled = false;
 
-                button.innerText =
-                    "📍 پیدا کردن موقعیت من";
-
+                button.innerText = "📍 پیدا کردن موقعیت من";
 
                 switch (error.code) {
-
                     case error.PERMISSION_DENIED:
-
-                        status.innerText =
-                            "دسترسی به موقعیت مکانی رد شد.";
+                        status.innerText = "دسترسی به موقعیت مکانی رد شد.";
 
                         break;
-
 
                     case error.POSITION_UNAVAILABLE:
-
-                        status.innerText =
-                            "موقعیت مکانی در دسترس نیست.";
+                        status.innerText = "موقعیت مکانی در دسترس نیست.";
 
                         break;
-
 
                     case error.TIMEOUT:
-
-                        status.innerText =
-                            "دریافت موقعیت زمان زیادی برد.";
+                        status.innerText = "دریافت موقعیت زمان زیادی برد.";
 
                         break;
 
-
                     default:
-
-                        status.innerText =
-                            "خطا در دریافت موقعیت.";
+                        status.innerText = "خطا در دریافت موقعیت.";
                 }
-
             },
-
 
             {
                 enableHighAccuracy: true,
 
                 timeout: 10000,
 
-                maximumAge: 0
-            }
-
+                maximumAge: 0,
+            },
         );
     }
 
-    setTimeout(
-        function () {
-
-            neshanMap.invalidateSize();
-
-        },
-        300
-    );
-
+    setTimeout(function () {
+        neshanMap.invalidateSize();
+    }, 300);
 </script>
 
 {% endblock content %}

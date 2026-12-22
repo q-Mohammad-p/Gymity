@@ -1,12 +1,11 @@
+from django.core.cache import cache
 from django.db.models import Q
 from django.views.generic import DetailView, ListView
 
-from accounts.models import Role
-from members.models import Member
 from website import settings
 
-from .models import City, Gender, Gym, Province, SportType
-from .owners.views import get_location
+from .location_services import get_cached_locations
+from .models import Gender, Gym, SportType
 
 
 class GymsList(ListView):
@@ -15,8 +14,7 @@ class GymsList(ListView):
     context_object_name = "gyms"
     paginate_by = 20
 
-    def get_queryset(self):
-
+    def get_filters(self):
         q = self.request.GET.get("q") if self.request.GET.get("q") is not None else ""
 
         province = (
@@ -24,6 +22,13 @@ class GymsList(ListView):
             if self.request.GET.get("province") is not None
             else ""
         )
+
+        county = (
+            self.request.GET.get("county")
+            if self.request.GET.get("county") is not None
+            else ""
+        )
+
         city = (
             self.request.GET.get("city")
             if self.request.GET.get("city") is not None
@@ -34,27 +39,85 @@ class GymsList(ListView):
             if self.request.GET.get("sport_type") is not None
             else ""
         )
+        page = (
+            self.request.GET.get("page")
+            if self.request.GET.get("page") is not None
+            else ""
+        )
 
-        queryset = Gym.objects.filter(
-            Q(name__icontains=q)
-            | Q(sport_type__name_en__icontains=q)
-            | Q(sport_type__name_fr__icontains=q)
-        ).distinct()
+        owner = (
+            self.request.GET.get("owner")
+            if self.request.GET.get("owner") is not None
+            else ""
+        )
+
+        return {
+            "q": q,
+            "province": province,
+            "county": county,
+            "city": city,
+            "sport_type": sport_type,
+            "page": page,
+            "owner": owner,
+        }
+
+    def has_filters(self, filters):
+        return any(value for filter, value in filters.items() if filter != "page")
+
+    def get_queryset(self):
+        filters = self.get_filters()
+        if not self.has_filters(filters):
+            return cache.get_or_set(
+                "gyms:list:all",
+                lambda: list(
+                    Gym.objects.only(
+                        "pk",
+                        "name",
+                        "slug",
+                    )
+                ),
+                300,
+            )
+
+        q = filters.get("q")
+        province = filters.get("province")
+        county = filters.get("county")
+        city = filters.get("city")
+        sport_type = filters.get("sport_type")
+        owner = filters["owner"]
+
+        queryset = (
+            Gym.objects.filter(
+                Q(name__icontains=q)
+                | Q(sport_type__name_en__icontains=q)
+                | Q(sport_type__name_fr__icontains=q)
+            )
+            .distinct()
+            .only("pk", "name", "slug")
+        )
+
+        if owner.isdigit():
+            queryset = queryset.filter(owner__pk=owner)
 
         if province != "":
-            province = Province.objects.filter(name=province).first()
-            if province:
-                print(province)
-                queryset = queryset.filter(province=province)
+            queryset = queryset.filter(province__name=province)
 
-            if city != "":
-                city = City.objects.filter(name=city, county__province=province).first()
-                if city:
-                    print(city)
-                    queryset = queryset.filter(city=city)
+            if county != "":
+                queryset = queryset.filter(county__name=county)
+
+                if city != "":
+                    queryset = queryset.filter(city__name=city)
 
         if sport_type != "":
-            sport_type = SportType.objects.filter(slug=sport_type).first()
+            sport_types = cache.get_or_set(
+                "sport_types",
+                lambda: list(SportType.objects.all()),
+                timeout=86400,
+            )
+            for st in sport_types:
+                if st.slug == sport_type:
+                    sport_type = st
+                    break
             if sport_type:
                 queryset = queryset.filter(sport_type=sport_type)
 
@@ -62,8 +125,12 @@ class GymsList(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["sport_types"] = SportType.objects.all()
-        context["locations"] = get_location()
+        context["sport_types"] = cache.get_or_set(
+            "sport_types",
+            lambda: list(SportType.objects.all()),
+            timeout=86400,
+        )
+        context["locations"] = get_cached_locations()
         return context
 
 
@@ -88,9 +155,3 @@ class GymProfile(DetailView):
         #     except Member.DoesNotExist:
         #         context["member"] = None
         return context
-
-
-class OtherGymsList(GymsList):
-    def get_queryset(self):
-        queryset = super().get_queryset()
-        return queryset.filter(owner=self.kwargs["pk"])

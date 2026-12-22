@@ -11,4 +11,13 @@
 <a href={%url "accounts:register"%}>register</a>
 <a href={%url "accounts:login"%}>Login</a>
 {%endif%}
+{% if request.user.is_authenticated %}
+    {% if request.user.role == 3 or request.user.role == 1%}
+<button><a href={%url "gyms:create-gym" %}>ثبت باشگاه</a></button>
+<button><a href={%url "gyms:owned-gyms-list" %}>باشگاه های من</a></button>
+    {% elif request.user.role == 4 %}
+<button><a href={%url "gyms:my_gyms_list" %}>باشگاه های من</a></button>
+    {%endif%}
+{% endif %}
+<button><a href={%url "gyms:all-list" %}>لیست باشگاه ها</a></button>
 <hr>

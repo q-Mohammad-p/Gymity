@@ -19,9 +19,9 @@ urlpatterns = [
         views.GymsList.as_view(),
         name="all-list",
     ),
-    path(
-        "user/<int:pk>/other_gyms/",
-        views.OtherGymsList.as_view(),
-        name="other_gyms_list",
-    ),
+    # path(
+    #     "other_gyms/",
+    #     views.GymsList.as_view(),
+    #     name="other_gyms_list",
+    # ),
 ]

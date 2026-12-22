@@ -1,6 +1,7 @@
 from django.db import models
-from memberships.models import Membership
 from django.utils.translation import gettext_lazy as _
+
+from memberships.models import Membership
 
 
 class Payment(models.Model):
@@ -15,3 +16,11 @@ class Payment(models.Model):
     amount = models.PositiveIntegerField(_("مبلغ (تومان)"), null=False, blank=False)
 
     description = models.TextField(_("توضیحات"), null=True, blank=True)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["membership"],
+                name="idx_payment_membership",
+            )
+        ]
