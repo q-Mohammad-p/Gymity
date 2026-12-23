@@ -85,9 +85,11 @@ class CreateGym(LoginRequiredMixin, CreateView):
             return self.render_to_response(self.get_context_data())
 
         try:
-            form.instance.province = Province.objects.get(pk=province)
-            form.instance.county = County.objects.get(pk=county, province=province)
-            form.instance.city = City.objects.get(pk=city, county=county)
+            form.instance.province = Province.objects.get(name=province)
+            form.instance.county = County.objects.get(
+                name=county, province__name=province
+            )
+            form.instance.city = City.objects.get(name=city, county__name=county)
         except Province.DoesNotExist:
             messages.error(self.request, ("استان انتخاب شده معتبر نمی باشد."))
             return self.render_to_response(self.get_context_data())
